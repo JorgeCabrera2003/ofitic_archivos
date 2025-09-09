@@ -436,10 +436,6 @@
             </div>
         </div>
     </div>
-    <a href="{{ route('solicitud.index') }}"
-        class="fixed bottom-5 inferior left-5 bg-yellow-500 text-white rounded-full w-16 h-16 flex items-center justify-center shadow-lg hover:bg-yellow-600 transition-all">
-        <i class="fas fa-clipboard-list text-2xl"></i>
-    </a>
     @if (auth()->user()->hasAnyRole(['admin', 'editor']))
     <a href="{{ route('registro.create') }}"
         class="fixed bottom-5 inferior right-5 bg-blue-500 text-white rounded-full w-16 h-16 flex items-center justify-center shadow-lg hover:bg-blue-600 transition-all">
