@@ -18,19 +18,19 @@ class Registros extends Model
         return $this->belongsTo(Personal::class, 'archivista', 'cedula');
     }
 
-    public function oficina()
+    public function ubicacion()
     {
         return $this->belongsTo(Job::class, 'oficina', 'id');
     }
 
-    public function tipo()
+    public function tipo_archivo()
     {
         return $this->belongsTo(Tipo::class, 'tipo', 'id');
     }
 
     // Relación con las asistencias
-    public function archivo()
+    public function archivos()
     {
-        return $this->hasMany(Archivos_Registro::class, 'registro_id', 'cedula');
+        return $this->hasMany(ArchivosRegistro::class, 'registro_id', 'id');
     }
 }

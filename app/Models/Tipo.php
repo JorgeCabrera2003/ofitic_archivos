@@ -15,7 +15,7 @@ class Tipo extends Model
 
     public function registro()
     {
-        return $this->hasMany(Registro::class, 'tipo', 'id');
+        return $this->hasMany(Registros::class, 'tipo', 'id');
     }
 
 }

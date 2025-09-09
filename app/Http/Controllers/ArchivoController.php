@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Archivos_Registro;
+use App\Models\ArchivosRegistro;
 use Illuminate\Support\Facades\Auth;
 use Spatie\Permission\Models\Role;
 use Illuminate\Http\Request;
@@ -22,7 +22,7 @@ class ArchivoController extends Controller
     // Mostrar todos los registros con la lógica de pagos y verificación
     public function index(Request $request)
     {
-        $query = Archivos_Registro::select('*');
+        $query = ArchivosRegistro::select('*');
 
         // Filtro por cédula
         if ($request->has('search') && $request->search) {

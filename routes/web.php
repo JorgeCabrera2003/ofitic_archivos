@@ -38,32 +38,35 @@ Route::middleware(['auth', 'role:admin', 'user.status'])->group(function () {
     Route::patch('/personal/deleted/{id}', [PersonalController::class, 'restore'])->name('personal.restore');
 
     Route::get('/buscar-cliente/{cedula}', [PersonalController::class, 'buscarCliente']);
-
 });
 
-Route::prefix('Registro')->middleware(['auth'])->group(function () {
-    Route::get('/', [RegistroController::class, 'index'])->name('Registro.index');
-    Route::get('/create', [RegistroController::class, 'create'])->name('Registro.create');
-    Route::post('/', [RegistroController::class, 'store'])->name('Registro.store');
-    Route::get('/{id}/edit', [RegistroController::class, 'edit'])->name('Registro.edit');
-    Route::put('/{id}', [RegistroController::class, 'update'])->name('Registro.update');
-    Route::patch('/{id}', [RegistroController::class, 'destroy'])->name('Registro.destroy');
-    Route::get('/deleted', [RegistroController::class, 'deleted'])->name('Registro.deleted');
-    Route::patch('/deleted/{id}', [RegistroController::class, 'restore'])->name('Registro.restore');
+Route::prefix('registro')->middleware(['auth'])->group(function () {
+    Route::get('/', [RegistroController::class, 'index'])->name('registro.index');
+    Route::get('/create', [RegistroController::class, 'create'])->name('registro.create');
+    Route::post('/', [RegistroController::class, 'store'])->name('registro.store');
+    Route::get('/{id}/edit', [RegistroController::class, 'edit'])->name('registro.edit');
+    Route::put('/{id}', [RegistroController::class, 'update'])->name('registro.update');
+    Route::patch('/{id}', [RegistroController::class, 'destroy'])->name('registro.destroy');
+    Route::get('/deleted', [RegistroController::class, 'deleted'])->name('registro.deleted');
+    Route::patch('/deleted/{id}', [RegistroController::class, 'restore'])->name('registro.restore');
+    // Ruta para obtener archivos de un registro
+    Route::get('/{id}/archivos', [RegistroController::class, 'getArchivos'])->name('registro.archivos');
 
+    // Ruta para descargar archivos
+    Route::get('/archivo/{id}/descargar', [RegistroController::class, 'downloadArchivo'])->name('registro.downloadArchivo');
 });
 
 Route::prefix('solicitud')->middleware(['auth', 'user.status'])->group(function () {
     Route::get('/', [SolicitudController::class, 'index'])->name('solicitud.index');
     Route::get('/create', [SolicitudController::class, 'create'])->name('solicitud.create');
     Route::post('/', [SolicitudController::class, 'store'])->name('solicitud.store');
-    
+
     // Mostrar detalles de una solicitud
     Route::get('/{solicitud}', [SolicitudController::class, 'show'])->name('solicitud.show');
-    
+
     // Actualizar estado de una solicitud
     Route::post('/{solicitud}/estado', [SolicitudController::class, 'updateStatus'])->name('solicitud.updateStatus');
-    
+
     // Rutas antiguas (pueden mantenerse para compatibilidad)
     Route::post('/{id}/aprobar', [SolicitudController::class, 'aprobarSolicitud'])->middleware('role:admin|editor')->name('solicitud.aprobar');
     Route::post('/{id}/denegar', [SolicitudController::class, 'denegarSolicitud'])->middleware('role:admin|editor')->name('solicitud.denegar');
@@ -71,7 +74,7 @@ Route::prefix('solicitud')->middleware(['auth', 'user.status'])->group(function 
 
 Route::middleware(['auth', 'user.status'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    
+
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');

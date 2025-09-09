@@ -13,7 +13,7 @@
             </li>
 
             <li>
-                <a href="{{ route('Registro.index') }}"
+                <a href="{{ route('registro.index') }}"
                     class="flex items-center hover:text-gray-200 transition duration-300">
                     <i class="fab fa-500px mr-2"></i>
                     <span class="nav-text">Archivos</span>
