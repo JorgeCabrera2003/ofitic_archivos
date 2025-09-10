@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('ArchivosRegistro', function (Blueprint $table) {
+        Schema::create('archivos_registro', function (Blueprint $table) {
             $table->id();
             $table->string('registro_id');
             $table->string('archivo_id');
@@ -26,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('ArchivosRegistro');
+        Schema::dropIfExists('archivos_registro');
     }
 };

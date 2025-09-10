@@ -19,8 +19,22 @@
                     <span class="nav-text">Archivos</span>
                 </a>
             </li>
+            <li>
+                <a href="{{ route('reportes.index') }}"
+                    class="flex items-center hover:text-gray-200 transition duration-300">
+                    <i class="fab fa-500px mr-2"></i>
+                    <span class="nav-text">Reportes</span>
+                </a>
+            </li>
 
             @if(auth()->user()->hasRole('admin') || (auth()->user()->hasRole('editor')))
+            <li>
+                <a href="{{ route('tipos.index') }}"
+                    class="flex items-center hover:text-gray-200 transition duration-300">
+                    <i class="fab fa-500px mr-2"></i>
+                    <span class="nav-text">Tipo</span>
+                </a>
+            </li>
             <li>
                 <a href="{{ route('personal.index') }}"
                     class="flex items-center hover:text-gray-200 transition duration-300">

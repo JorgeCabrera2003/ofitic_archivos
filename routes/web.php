@@ -11,6 +11,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SolicitudController;
 use App\Http\Controllers\RegistroController;
+use App\Http\Controllers\TipoController;
 
 // Rutas de login/logout
 Route::get('/', [AuthController::class, 'loginView'])->name('login');
@@ -38,6 +39,17 @@ Route::middleware(['auth', 'role:admin', 'user.status'])->group(function () {
     Route::patch('/personal/deleted/{id}', [PersonalController::class, 'restore'])->name('personal.restore');
 
     Route::get('/buscar-cliente/{cedula}', [PersonalController::class, 'buscarCliente']);
+});
+
+Route::prefix('tipos')->middleware(['auth', 'role:admin|archivista', 'user.status'])->group(function () {
+    Route::get('/', [TipoController::class, 'index'])->name('tipos.index');
+    Route::get('/create', [TipoController::class, 'create'])->name('tipos.create');
+    Route::post('/', [TipoController::class, 'store'])->name('tipos.store');
+    Route::get('/{id}/edit', [TipoController::class, 'edit'])->name('tipos.edit');
+    Route::put('/{id}', [TipoController::class, 'update'])->name('tipos.update');
+    Route::patch('/{id}', [TipoController::class, 'destroy'])->name('tipos.destroy');
+    Route::get('/deleted', [TipoController::class, 'deleted'])->name('tipos.deleted');
+    Route::patch('/deleted/{id}', [TipoController::class, 'restore'])->name('tipos.restore');
 });
 
 Route::prefix('registro')->middleware(['auth'])->group(function () {
@@ -70,6 +82,14 @@ Route::prefix('solicitud')->middleware(['auth', 'user.status'])->group(function 
     // Rutas antiguas (pueden mantenerse para compatibilidad)
     Route::post('/{id}/aprobar', [SolicitudController::class, 'aprobarSolicitud'])->middleware('role:admin|editor')->name('solicitud.aprobar');
     Route::post('/{id}/denegar', [SolicitudController::class, 'denegarSolicitud'])->middleware('role:admin|editor')->name('solicitud.denegar');
+});
+
+Route::prefix('reportes')->middleware(['auth', 'user.status'])->group(function () {
+    Route::get('/', [ReportController::class, 'index'])->name('reportes.index');
+    Route::post('/generar', [ReportController::class, 'generarReporte'])->name('reportes.generar');
+    // Rutas de reportes (modificar estas líneas)
+    Route::post('/descargar-pdf', [ReportController::class, 'descargarPDF'])->name('reportes.descargar-pdf');
+    Route::post('/descargar-excel', [ReportController::class, 'descargarExcel'])->name('reportes.descargar-excel');
 });
 
 Route::middleware(['auth', 'user.status'])->group(function () {
