@@ -15,14 +15,14 @@
             <li>
                 <a href="{{ route('registro.index') }}"
                     class="flex items-center hover:text-gray-200 transition duration-300">
-                    <i class="fab fa-500px mr-2"></i>
+                    <i class="fas fa-file mr-2"></i>
                     <span class="nav-text">Archivos</span>
                 </a>
             </li>
             <li>
                 <a href="{{ route('reportes.index') }}"
                     class="flex items-center hover:text-gray-200 transition duration-300">
-                    <i class="fab fa-500px mr-2"></i>
+                    <i class="fas fa-print mr-2"></i>
                     <span class="nav-text">Reportes</span>
                 </a>
             </li>
@@ -31,10 +31,12 @@
             <li>
                 <a href="{{ route('tipos.index') }}"
                     class="flex items-center hover:text-gray-200 transition duration-300">
-                    <i class="fab fa-500px mr-2"></i>
+                    <i class="fas fa-file-image mr-2"></i>
                     <span class="nav-text">Tipo</span>
                 </a>
             </li>
+            @endif
+            @if(auth()->user()->hasRole('admin'))
             <li>
                 <a href="{{ route('personal.index') }}"
                     class="flex items-center hover:text-gray-200 transition duration-300">

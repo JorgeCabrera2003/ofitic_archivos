@@ -401,6 +401,7 @@
                                         </button>
                                     @endif
                                     
+                                    @if(auth()->user()->hasRole('admin') || (auth()->user()->hasRole('editor')))
                                     <!-- Botones de editar y eliminar -->
                                     <a href="{{ route('registro.edit', $registro->id) }}"
                                         class="bg-blue-500 text-white p-1 rounded hover:bg-blue-600 transition text-xs"
@@ -420,7 +421,8 @@
                                                 title="Eliminar registro">
                                             <i class="fas fa-trash"></i>
                                         </button>
-                                    </form>  
+                                    </form>
+                                    @endif  
                                 </td>
                                 @endif
                             </tr>

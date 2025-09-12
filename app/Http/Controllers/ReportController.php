@@ -20,13 +20,16 @@ class ReportController extends Controller
         $this->middleware(['auth', 'role:admin|archivista|user']);
     }
 
-    public function index()
+    public function index(Request $request)
     {
         $archivistas = Personal::where('estatus', 'activo')->get();
         $tipos = Tipo::all();
         $oficinas = Job::all();
 
-        return view('reportes.index', compact('archivistas', 'tipos', 'oficinas'));
+        // Cargar parámetros previos si existen
+        $params = session()->get('reporte_params', []);
+
+        return view('reportes.index', compact('archivistas', 'tipos', 'oficinas', 'params'));
     }
 
     public function generarReporte(Request $request)
@@ -41,13 +44,14 @@ class ReportController extends Controller
         // Almacenar parámetros en sesión para la descarga
         session()->put('reporte_params', $request->all());
 
+        // Redirigir con mensaje de éxito
         return redirect()->route('reportes.index')
-            ->with('success', 'Reporte generado. Listo para descargar.')
-            ->withInput();
+            ->with('success', 'Parámetros guardados. Ahora puede descargar su reporte.');
     }
 
     public function descargarPDF(Request $request)
     {
+        // Obtener parámetros de la sesión
         $params = session()->get('reporte_params', []);
         
         // Verificar si los parámetros existen
@@ -71,6 +75,7 @@ class ReportController extends Controller
 
     public function descargarExcel(Request $request)
     {
+        // Obtener parámetros de la sesión
         $params = session()->get('reporte_params', []);
         
         // Verificar si los parámetros existen

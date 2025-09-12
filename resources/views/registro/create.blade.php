@@ -212,7 +212,9 @@
                 <div class="form-group">
                     <label class="form-label">Archivista *</label>
                     <select name="archivista" id="archivista" required
-                        class="w-full border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-1 focus:ring-blue-500 focus:outline-none px-1 py-0.5 small-input">
+                        class="w-full border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-1 focus:ring-blue-500 focus:outline-none px-1 py-0.5 small-input
+                        {{ !(auth()->user()->hasRole('admin') || auth()->user()->hasRole('editor')) ? 'bg-gray-100 cursor-not-allowed' : '' }}"
+                        {{ !(auth()->user()->hasRole('admin') || auth()->user()->hasRole('editor')) ? 'disabled' : '' }}>
                         <option value="">Seleccione un archivista...</option>
                         @foreach($archivistas as $archivista)
                             <option value="{{ $archivista->cedula }}" 
@@ -223,6 +225,14 @@
                     </select>
                     <div id="archivistaError" class="error-message">Por favor seleccione un archivista</div>
                     <div class="help-text">Seleccione el archivista responsable</div>
+                    
+                    <!-- Mensaje informativo para usuarios no admin/editor -->
+                    @if(!(auth()->user()->hasRole('admin') || auth()->user()->hasRole('editor')))
+                        <div class="mt-1 text-sm text-blue-600 dark:text-blue-400">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            Usted será asignado como el archivista responsable de este registro.
+                        </div>
+                    @endif
                 </div>
             </div>
 

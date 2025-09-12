@@ -74,10 +74,27 @@ class RegistroController extends Controller
     // Almacenar un nuevo registro
     public function store(Request $request)
     {
+        // Determinar el archivista según el rol del usuario
+        $archivista = $request->archivista;
+
+        if (!(auth()->user()->hasRole('admin') || auth()->user()->hasRole('editor'))) {
+            // Si no es admin ni editor, usar la cédula del usuario actual
+            $archivista = auth()->user()->cedula;
+        }
+
         $validator = Validator::make($request->all(), [
             'nro_registro' => 'required|string|unique:registros,nro_registro',
             'descripcion' => 'required|string',
-            'archivista' => 'required|exists:personals,cedula',
+            'archivista' => [
+                'required',
+                'exists:personals,cedula',
+                function ($attribute, $value, $fail) use ($archivista) {
+                    // Validar que si no es admin/editor, el archivista sea el usuario actual
+                    if (!(auth()->user()->hasRole('admin') || auth()->user()->hasRole('editor')) && $value != $archivista) {
+                        $fail('No tiene permisos para seleccionar otro archivista.');
+                    }
+                }
+            ],
             'oficina' => 'required|exists:jobs,id',
             'tipo' => 'required|exists:tipos,id',
             'archivos' => 'required|array',
@@ -94,7 +111,7 @@ class RegistroController extends Controller
         $registro = Registros::create([
             'nro_registro' => $request->nro_registro,
             'descripcion' => $request->descripcion,
-            'archivista' => $request->archivista,
+            'archivista' => $archivista, // Usamos el archivista determinado
             'oficina' => $request->oficina,
             'tipo' => $request->tipo,
         ]);
@@ -221,13 +238,12 @@ class RegistroController extends Controller
             // Eliminar el registro de la base de datos
             // La relación en el modelo se encargará de borrar los ArchivosRegistro
             $registro->delete();
-            
+
             // Devolver una respuesta JSON exitosa
             return response()->json([
                 'success' => true,
                 'message' => 'Registro eliminado exitosamente.'
             ]);
-
         } catch (\Exception $e) {
             // En caso de error, devolver una respuesta JSON de error
             return response()->json([

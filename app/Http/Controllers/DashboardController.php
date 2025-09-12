@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-
+use App\Models\Registros;
+use App\Models\ArchivosRegistro;
+use Illuminate\Support\Carbon;
 
 class DashboardController extends Controller
 {
@@ -19,43 +21,86 @@ class DashboardController extends Controller
         }
 
         // Inicializar todas las variables para evitar errores
-        $countF = $countM = $countO = $countA = $countD = $countE = 0;
+        $pdfCount = $docCount = $docxCount = $xlsCount = $xlsxCount = $jpgCount = $pngCount = $otherCount = 0;
+        $registrosUltimos12Meses = [];
 
         // Datos para todos los roles
         if ($user->hasRole(['admin', 'editor', 'user'])) {
-            $countF = DB::table('clientes')->where('gender', 'F')->count();
-            $countM = DB::table('clientes')->where('gender', 'M')->count();
-            $countO = DB::table('clientes')->where('gender', 'O')->count();
+            // Distribución de tipos de archivos
+            $archivos = ArchivosRegistro::all();
             
-            // Si es usuario normal, filtrar por sus solicitudes
-            // if ($user->hasRole('user')) {
-            //     $countA = SolicitudCliente::where('estatus', 'Aprobada')
-            //         ->where('solicitante', $user->cedula)
-            //         ->count();
-                    
-            //     $countD = SolicitudCliente::where('estatus', 'Denegada')
-            //         ->where('solicitante', $user->cedula)
-            //         ->count();
-                    
-            //     $countE = SolicitudCliente::where('estatus', 'En espera')
-            //         ->where('solicitante', $user->cedula)
-            //         ->count();
-            // } else {
-            //     // Para admin y editor, mostrar todas las solicitudes
-            //     $countA = SolicitudCliente::where('estatus', 'Aprobada')->count();
-            //     $countD = SolicitudCliente::where('estatus', 'Denegada')->count();
-            //     $countE = SolicitudCliente::where('estatus', 'En espera')->count();
-            // }
+            foreach ($archivos as $archivo) {
+                $extension = strtolower(pathinfo($archivo->nombre_original, PATHINFO_EXTENSION));
+                
+                switch ($extension) {
+                    case 'pdf':
+                        $pdfCount++;
+                        break;
+                    case 'doc':
+                        $docCount++;
+                        break;
+                    case 'docx':
+                        $docxCount++;
+                        break;
+                    case 'xls':
+                        $xlsCount++;
+                        break;
+                    case 'xlsx':
+                        $xlsxCount++;
+                        break;
+                    case 'jpg':
+                    case 'jpeg':
+                        $jpgCount++;
+                        break;
+                    case 'png':
+                        $pngCount++;
+                        break;
+                    default:
+                        $otherCount++;
+                        break;
+                }
+            }
+            
+            // Registros de los últimos 12 meses (incluyendo meses con 0)
+            $registrosUltimos12Meses = $this->getRegistrosUltimos12Meses();
         }
 
         return view('dashboard', compact(
-            'countF',
-            'countM',
-            'countO',
-            'countA',
-            'countD',
-            'countE',
+            'pdfCount',
+            'docCount',
+            'docxCount',
+            'xlsCount',
+            'xlsxCount',
+            'jpgCount',
+            'pngCount',
+            'otherCount',
+            'registrosUltimos12Meses',
             'showWarning'
         ));
+    }
+
+    private function getRegistrosUltimos12Meses()
+    {
+        $registrosPorMes = [];
+        $now = Carbon::now();
+        
+        // Generar los últimos 12 meses
+        for ($i = 11; $i >= 0; $i--) {
+            $fecha = $now->copy()->subMonths($i);
+            $mes = $fecha->format('Y-m');
+            $mesLabel = $fecha->translatedFormat('M Y');
+            
+            // Contar registros para este mes
+            $count = Registros::whereYear('created_at', $fecha->year)
+                ->whereMonth('created_at', $fecha->month)
+                ->count();
+            
+            $registrosPorMes[] = [
+                'mes' => $mesLabel,
+                'cantidad' => $count
+            ];
+        }
+        
+        return $registrosPorMes;
     }
 }
