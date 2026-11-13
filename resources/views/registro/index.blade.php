@@ -543,7 +543,7 @@
 
     // Mostrar filtros si hay alguno aplicado
     document.addEventListener('DOMContentLoaded', function() {
-        @if(request() - > anyFilled(['nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_desde', 'fecha_hasta']))
+        @if(request()->anyFilled(['nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_desde', 'fecha_hasta']))
         toggleFiltros();
         @endif
     });
@@ -774,16 +774,11 @@
         @if(session('error'))
         Swal.fire({
             icon: 'error',
-            title: '{{ session('
-            error ') }}',
+            title: '{{ session('error') }}',
             showConfirmButton: false,
             timer: 3000
         }).then(() => {
-            {
-                {
-                    session() - > forget('error')
-                }
-            }
+            {{ session()->forget('error') }}
         });
         @endif
     });
