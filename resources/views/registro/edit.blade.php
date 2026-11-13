@@ -173,9 +173,9 @@
                         class="w-full border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-1 focus:ring-blue-500 focus:outline-none px-1 py-0.5 small-input"
                         placeholder="Ej: REG-2024-001"
                         value="{{ old('nro_registro', $registro->nro_registro) }}"
-                        maxlength="12">
-                    <div id="nro_registroError" class="error-message">El número de registro es requerido y debe tener entre 6 y 12 caracteres</div>
-                    <div class="help-text">Mínimo 6 caracteres, máximo 12 caracteres</div>
+                        maxlength="20">
+                    <div id="nro_registroError" class="error-message">El número de registro es requerido y debe tener entre 6 y 20 caracteres</div>
+                    <div class="help-text">Mínimo 6 caracteres, máximo 20 caracteres</div>
                 </div>
 
                 <div class="form-group">
@@ -237,6 +237,16 @@
                     class="w-full border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-1 focus:ring-blue-500 focus:outline-none px-1 py-0.5 small-input small-textarea"
                     placeholder="Ingrese una descripción detallada del registro...">{{ old('descripcion', $registro->descripcion) }}</textarea>
                 <div id="descripcionError" class="error-message">La descripción es requerida</div>
+                <div class="help-text">Describa el contenido del registro</div>
+            </div>
+
+            <!-- observacion -->
+            <div class="form-group mb-2">
+                <label class="form-label">Observación *</label>
+                <textarea name="observacion" id="observacion" required rows="2"
+                    class="w-full border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-1 focus:ring-blue-500 focus:outline-none px-1 py-0.5 small-input small-textarea"
+                    placeholder="Ingrese una Observación detallada del registro...">{{ old('observacion', $registro->observacion) }}</textarea>
+                <div id="observacionError" class="error-message">La Observación es requerida</div>
                 <div class="help-text">Describa el contenido del registro</div>
             </div>
             
@@ -315,10 +325,10 @@ let filesToDelete = []; // NUEVO: Para IDs de archivos existentes a eliminar
 function validarNroRegistro(input) {
     const errorElement = document.getElementById('nro_registroError');
     const value = input.value.trim();
-    if (value.length > 0 && (value.length < 6 || value.length > 12)) {
+    if (value.length > 0 && (value.length < 6 || value.length > 20)) {
         input.classList.add('input-error');
         errorElement.style.display = 'block';
-        errorElement.textContent = 'El número de registro debe tener entre 6 y 12 caracteres';
+        errorElement.textContent = 'El número de registro debe tener entre 6 y 20 caracteres';
         return false;
     } else {
         input.classList.remove('input-error');

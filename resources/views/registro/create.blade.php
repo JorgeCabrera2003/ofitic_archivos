@@ -203,9 +203,9 @@
                         class="w-full border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-1 focus:ring-blue-500 focus:outline-none px-1 py-0.5 small-input"
                         placeholder="Ej: REG-2024-001"
                         value="{{ old('nro_registro') }}"
-                        maxlength="12">
-                    <div id="nro_registroError" class="error-message">El número de registro es requerido y debe tener entre 6 y 12 caracteres</div>
-                    <div class="help-text">Mínimo 6 caracteres, máximo 12 caracteres</div>
+                        maxlength="20">
+                    <div id="nro_registroError" class="error-message">El número de registro es requerido y debe tener entre 6 y 20 caracteres</div>
+                    <div class="help-text">Mínimo 6 caracteres, máximo 20 caracteres</div>
                 </div>
 
                 <!-- Archivista (pre-seleccionado como usuario actual) -->
@@ -280,6 +280,16 @@
                 <div class="help-text">Describa el contenido del registro</div>
             </div>
 
+            <!-- observacion -->
+            <div class="form-group mb-2">
+                <label class="form-label">Observación *</label>
+                <textarea name="observacion" id="observacion" required rows="2"
+                    class="w-full border border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:ring-1 focus:ring-blue-500 focus:outline-none px-1 py-0.5 small-input small-textarea"
+                    placeholder="Ingrese una Observación detallada del registro...">{{ old('observacion') }}</textarea>
+                <div id="observacionError" class="error-message">La Observación es requerida</div>
+                <div class="help-text">Describa el contenido del registro</div>
+            </div>
+
             <!-- Subida de archivos -->
             <div class="form-group mb-2">
                 <label class="form-label">Archivos Adjuntos</label>
@@ -346,10 +356,10 @@ function validarNroRegistro(input) {
     const errorElement = document.getElementById('nro_registroError');
     const value = input.value.trim();
     
-    if (value.length > 0 && (value.length < 6 || value.length > 12)) {
+    if (value.length > 0 && (value.length < 6 || value.length > 20)) {
         input.classList.add('input-error');
         errorElement.style.display = 'block';
-        errorElement.textContent = 'El número de registro debe tener entre 6 y 12 caracteres';
+        errorElement.textContent = 'El número de registro debe tener entre 6 y 20 caracteres';
         return false;
     } else {
         input.classList.remove('input-error');
@@ -560,10 +570,10 @@ document.addEventListener('DOMContentLoaded', function() {
         // Validación específica para número de registro
         const nroRegistroInput = document.getElementById('nro_registro');
         const nroRegistroValue = nroRegistroInput.value.trim();
-        if (nroRegistroValue.length < 6 || nroRegistroValue.length > 12) {
+        if (nroRegistroValue.length < 6 || nroRegistroValue.length > 20) {
             nroRegistroInput.classList.add('input-error');
             document.getElementById('nro_registroError').style.display = 'block';
-            document.getElementById('nro_registroError').textContent = 'El número de registro debe tener entre 6 y 12 caracteres';
+            document.getElementById('nro_registroError').textContent = 'El número de registro debe tener entre 6 y 20 caracteres';
             isValid = false;
         }
         

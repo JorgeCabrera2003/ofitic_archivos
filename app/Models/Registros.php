@@ -10,7 +10,7 @@ class Registros extends Model
     use HasFactory;
 
     // Definimos los campos que se pueden llenar de manera masiva
-    protected $fillable = ['archivista', 'nro_registro', 'descripcion', 'oficina', 'tipo'];
+    protected $fillable = ['archivista', 'nro_registro', 'descripcion','observacion','oficina', 'tipo'];
     public $timestamps = true;
 
     public function personal()

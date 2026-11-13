@@ -17,7 +17,7 @@ class ReportController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['auth', 'role:admin|archivista|user']);
+        $this->middleware(['auth', 'role:admin|editor|user']);
     }
 
     public function index(Request $request)

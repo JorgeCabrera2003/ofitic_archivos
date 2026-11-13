@@ -274,10 +274,7 @@ class PersonalController extends Controller
             'cedula' => $request->cedula,
             'nombre' => $request->nombre,
             'apellido' => $request->apellido,
-            'fecnac' => $request->fecnac,
-            'gender' => $request->gender,
             'telefono' => $request->telefono,
-            'contacto_emergencia' => $request->contacto_emergencia,
             'email' => $request->email,
             'ubicacion_fisica' => $request->ubicacion_fisica,
             'photo' => $photoPath,
@@ -288,7 +285,7 @@ class PersonalController extends Controller
             $personal->update(['password' => bcrypt($request->password)]);
         }
 
-        $personal->assignRole($request->role);
+        $personal->syncRoles([$request->role]);
 
         return redirect()->route('personal.index')->with('success', 'Personal actualizado exitosamente.');
     }

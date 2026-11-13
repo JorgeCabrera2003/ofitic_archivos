@@ -109,6 +109,27 @@
         gap: 10px;
     }
 
+    /* Estilos para el campo de observación */
+    .observacion-container {
+        margin: 15px 0;
+        padding: 10px;
+        background-color: #f8f9fa;
+        border-radius: 5px;
+        border-left: 4px solid #007bff;
+    }
+
+    .observacion-label {
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: #495057;
+    }
+
+    .observacion-text {
+        color: #6c757d;
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
     /* Estilos para los filtros */
     .filtros-container {
         display: grid;
@@ -451,6 +472,13 @@
     <div class="modal-content">
         <span class="close">&times;</span>
         <h2 class="text-xl font-semibold mb-4">Archivos del Registro</h2>
+        
+        <!-- Sección de observación -->
+        <div id="observacionContainer" class="observacion-container">
+            <div class="observacion-label">Observación:</div>
+            <div id="observacionText" class="observacion-text">Cargando...</div>
+        </div>
+        
         <div id="archivosContainer" class="archivos-container">
             <!-- Los archivos se cargarán aquí dinámicamente -->
         </div>
@@ -517,9 +545,18 @@
             })
             .then(data => {
                 document.getElementById('loading').style.display = 'none';
+                console.log(data);
                 
                 const container = document.getElementById('archivosContainer');
+                const observacionContainer = document.getElementById('observacionText');
                 container.innerHTML = '';
+                
+                // Mostrar la observación
+                if (data.observacion) {
+                    observacionContainer.textContent = data.observacion;
+                } else {
+                    observacionContainer.textContent = 'No hay observaciones para este registro.';
+                }
                 
                 if (data.archivos.length === 0) {
                     container.innerHTML = '<p class="text-center w-full">No hay archivos para este registro.</p>';

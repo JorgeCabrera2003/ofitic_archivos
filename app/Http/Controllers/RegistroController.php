@@ -15,7 +15,7 @@ class RegistroController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['auth', 'role:admin|archivista']);
+        $this->middleware(['auth', 'role:admin|editor|user']);
     }
 
     public function index(Request $request)
@@ -57,7 +57,8 @@ class RegistroController extends Controller
         $registro = Registros::with('archivos')->findOrFail($id);
 
         return response()->json([
-            'archivos' => $registro->archivos
+            'archivos' => $registro->archivos,
+            'observacion' => $registro->observacion // Agregar esta línea
         ]);
     }
 
@@ -85,6 +86,7 @@ class RegistroController extends Controller
         $validator = Validator::make($request->all(), [
             'nro_registro' => 'required|string|unique:registros,nro_registro',
             'descripcion' => 'required|string',
+            'observacion' => 'nullable|string',
             'archivista' => [
                 'required',
                 'exists:personals,cedula',
@@ -111,6 +113,7 @@ class RegistroController extends Controller
         $registro = Registros::create([
             'nro_registro' => $request->nro_registro,
             'descripcion' => $request->descripcion,
+            'observacion' => $request->observacion,
             'archivista' => $archivista, // Usamos el archivista determinado
             'oficina' => $request->oficina,
             'tipo' => $request->tipo,
@@ -162,13 +165,14 @@ class RegistroController extends Controller
         $validator = Validator::make($request->all(), [
             'nro_registro' => 'required|string|unique:registros,nro_registro,' . $id,
             'descripcion' => 'required|string',
+            'observacion' => 'nullable|string',
             'archivista' => 'required|exists:personals,cedula',
             'oficina' => 'required|exists:jobs,id',
             'tipo' => 'required|exists:tipos,id',
             'archivos' => 'nullable|array',
             'archivos.*' => 'file|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120',
             'archivos_eliminados' => 'nullable|array',
-            'archivos_eliminados.*' => 'exists:ArchivosRegistro,id',
+            'archivos_eliminados.*' => 'exists:archivos_registro,id',
         ]);
 
         if ($validator->fails()) {
@@ -181,6 +185,7 @@ class RegistroController extends Controller
         $registro->update([
             'nro_registro' => $request->nro_registro,
             'descripcion' => $request->descripcion,
+            'observacion' => $request->observacion,
             'archivista' => $request->archivista,
             'oficina' => $request->oficina,
             'tipo' => $request->tipo,

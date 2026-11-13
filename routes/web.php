@@ -8,15 +8,16 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\RegistroController;
 use App\Http\Controllers\TipoController;
+use App\Http\Controllers\JobController;
 
-// Rutas de login/logout
+// ========== RUTAS DE LOGIN/LOGOUT ==========
 Route::get('/', [AuthController::class, 'loginView'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // ========== RUTAS EXCLUSIVAS PARA ADMIN ==========
 Route::middleware(['auth', 'role:admin', 'user.status'])->group(function () {
-    // Módulo Personal - Exclusivo para admin
+    // Módulo Personal
     Route::get('/personal', [PersonalController::class, 'index'])->name('personal.index');
     Route::get('/personal/create', [PersonalController::class, 'create'])->name('personal.create');
     Route::post('/personal', [PersonalController::class, 'store'])->name('personal.store');
@@ -31,7 +32,7 @@ Route::middleware(['auth', 'role:admin', 'user.status'])->group(function () {
 
 // ========== RUTAS PARA ADMIN Y EDITOR ==========
 Route::middleware(['auth', 'role:admin|editor', 'user.status'])->group(function () {
-    // Módulo Tipos - Para admin y editor
+    // Módulo Tipos
     Route::prefix('tipos')->group(function () {
         Route::get('/', [TipoController::class, 'index'])->name('tipos.index');
         Route::get('/create', [TipoController::class, 'create'])->name('tipos.create');
@@ -41,15 +42,6 @@ Route::middleware(['auth', 'role:admin|editor', 'user.status'])->group(function 
         Route::patch('/{id}', [TipoController::class, 'destroy'])->name('tipos.destroy');
         Route::get('/deleted', [TipoController::class, 'deleted'])->name('tipos.deleted');
         Route::patch('/deleted/{id}', [TipoController::class, 'restore'])->name('tipos.restore');
-    });
-
-    // Funciones de edición y eliminación de registros - Para admin y editor
-    Route::prefix('registro')->group(function () {
-        Route::get('/{id}/edit', [RegistroController::class, 'edit'])->name('registro.edit');
-        Route::put('/{id}', [RegistroController::class, 'update'])->name('registro.update');
-        Route::patch('/{id}', [RegistroController::class, 'destroy'])->name('registro.destroy');
-        Route::get('/deleted', [RegistroController::class, 'deleted'])->name('registro.deleted');
-        Route::patch('/deleted/{id}', [RegistroController::class, 'restore'])->name('registro.restore');
     });
 });
 
@@ -63,21 +55,43 @@ Route::middleware(['auth', 'user.status'])->group(function () {
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
-    // Módulo Registro - Lectura para todos
-    Route::prefix('registro')->group(function () {
-        Route::get('/', [RegistroController::class, 'index'])->name('registro.index');
-        Route::get('/create', [RegistroController::class, 'create'])->name('registro.create');
-        Route::post('/', [RegistroController::class, 'store'])->name('registro.store');
-        Route::get('/{id}/archivos', [RegistroController::class, 'getArchivos'])->name('registro.archivos');
-        Route::get('/archivo/{id}/descargar', [RegistroController::class, 'downloadArchivo'])->name('registro.downloadArchivo');
+    // ================== MÓDULO REGISTRO ==================
+
+    // Acceso para todos los roles (user, editor, admin)
+    Route::get('registro/', [RegistroController::class, 'index'])->name('registro.index');
+    Route::get('registro/create', [RegistroController::class, 'create'])->name('registro.create');
+    Route::post('registro/', [RegistroController::class, 'store'])->name('registro.store');
+    Route::get('registro/{id}/archivos', [RegistroController::class, 'getArchivos'])->name('registro.archivos');
+    Route::get('registro/archivo/{id}/descargar', [RegistroController::class, 'downloadArchivo'])->name('registro.downloadArchivo');
+
+    // Acceso solo para admin y editor
+    Route::middleware(['role:admin|editor'])->group(function () {
+        Route::get('registro/{id}/edit', [RegistroController::class, 'edit'])->name('registro.edit');
+        Route::put('registro/{id}', [RegistroController::class, 'update'])->name('registro.update');
+        Route::patch('registro/{id}', [RegistroController::class, 'destroy'])->name('registro.destroy');
+        Route::get('registro/deleted', [RegistroController::class, 'deleted'])->name('registro.deleted');
+        Route::patch('registro/deleted/{id}', [RegistroController::class, 'restore'])->name('registro.restore');
+
+        Route::prefix('jobs')->group(function () {
+        Route::get('/', [JobController::class, 'index'])->name('jobs.index');
+        Route::get('/create', [JobController::class, 'create'])->name('jobs.create');
+        Route::post('/', [JobController::class, 'store'])->name('jobs.store');
+        Route::get('/{id}/edit', [JobController::class, 'edit'])->name('jobs.edit');
+        Route::put('/{id}', [JobController::class, 'update'])->name('jobs.update');
+        Route::patch('/{id}', [JobController::class, 'destroy'])->name('jobs.destroy');
+        Route::get('/deleted', [JobController::class, 'deleted'])->name('jobs.deleted');
+        Route::patch('/deleted/{id}', [JobController::class, 'restore'])->name('jobs.restore');
     });
 
-    // Módulo Reportes - Para todos los usuarios
+    });
 
-Route::prefix('reportes')->group(function () {
-    Route::get('/', [ReportController::class, 'index'])->name('reportes.index');
-    Route::post('/generar', [ReportController::class, 'generarReporte'])->name('reportes.generar');
-    Route::post('/descargar-pdf', [ReportController::class, 'descargarPDF'])->name('reportes.descargar-pdf');
-    Route::post('/descargar-excel', [ReportController::class, 'descargarExcel'])->name('reportes.descargar-excel');
-});
+    
+
+    // ================== MÓDULO REPORTES ==================
+    Route::prefix('reportes')->group(function () {
+        Route::get('/', [ReportController::class, 'index'])->name('reportes.index');
+        Route::post('/generar', [ReportController::class, 'generarReporte'])->name('reportes.generar');
+        Route::post('/descargar-pdf', [ReportController::class, 'descargarPDF'])->name('reportes.descargar-pdf');
+        Route::post('/descargar-excel', [ReportController::class, 'descargarExcel'])->name('reportes.descargar-excel');
+    });
 });

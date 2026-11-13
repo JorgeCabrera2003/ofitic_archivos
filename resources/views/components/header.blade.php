@@ -35,6 +35,13 @@
                     <span class="nav-text">Tipo</span>
                 </a>
             </li>
+            <li>
+                <a href="{{ route('jobs.index') }}"
+                    class="flex items-center hover:text-gray-200 transition duration-300">
+                    <i class="fas fa-building mr-2"></i>
+                    <span class="nav-text">Oficina</span>
+                </a>
+            </li>
             @endif
             @if(auth()->user()->hasRole('admin'))
             <li>

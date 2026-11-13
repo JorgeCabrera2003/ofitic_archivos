@@ -2,50 +2,124 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Job;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class JobController extends Controller
 {
-    /**
-     * Muestra el formulario de creación de un nuevo Job.
-     *
-     * @return \Illuminate\View\View
-     */
+    public function __construct()
+    {
+        $this->middleware(['auth', 'role:admin|editor']);
+    }
+
+    public function index(Request $request)
+    {
+        $query = Job::query();
+
+        // Filtro por nombre
+        if ($request->has('nombre') && $request->nombre) {
+            $query->where('nombre', 'like', '%' . $request->nombre . '%');
+        }
+
+        $jobs = $query->orderBy('nombre')->paginate(10);
+
+        return view('jobs.index', compact('jobs'));
+    }
+
     public function create()
     {
         return view('jobs.create');
     }
 
-    /**
-     * Almacena un nuevo Job en la base de datos.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\RedirectResponse
-     */
     public function store(Request $request)
     {
-        // Validar los datos del formulario
-        $validatedData = $request->validate([
-            'ubicacion_fisica' => 'required|string|max:255',
-            'titulo' => 'nullable|string|max:255',
-            'descripcion' => 'nullable|string',
-            'salario' => 'nullable|numeric|min:0',
-        ], [
-            'ubicacion_fisica.required' => 'La ubicación física es obligatoria.',
-            'ubicacion_fisica.string' => 'La ubicación física debe ser un texto.',
-            'ubicacion_fisica.max' => 'La ubicación física no debe exceder 255 caracteres.',
-            'titulo.string' => 'El título debe ser un texto.',
-            'titulo.max' => 'El título no debe exceder 255 caracteres.',
-            'descripcion.string' => 'La descripción debe ser un texto.',
-            'salario.numeric' => 'El salario debe ser un número.',
-            'salario.min' => 'El salario no puede ser negativo.',
+        $validator = Validator::make($request->all(), [
+            'nombre' => 'required|string|max:255|unique:jobs,nombre',
         ]);
 
-        // Crear un nuevo Job
-        Job::create($validatedData);
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
 
-        // Redirigir con un mensaje de éxito
-        return redirect()->route('jobs.create')->with('success', 'Job creado exitosamente.');
+        Job::create([
+            'nombre' => $request->nombre,
+        ]);
+
+        return redirect()->route('jobs.index')
+            ->with('success', 'Oficina creada exitosamente.');
+    }
+
+    public function edit($id)
+    {
+        $job = Job::findOrFail($id);
+        return view('jobs.edit', compact('job'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $job = Job::findOrFail($id);
+
+        $validator = Validator::make($request->all(), [
+            'nombre' => 'required|string|max:255|unique:jobs,nombre,' . $id,
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $job->update([
+            'nombre' => $request->nombre,
+        ]);
+
+        return redirect()->route('jobs.index')
+            ->with('success', 'Oficina actualizada exitosamente.');
+    }
+
+    public function destroy($id)
+    {
+        try {
+            $job = Job::findOrFail($id);
+            
+            // Verificar si hay registros asociados a esta oficina
+            // if ($job->registros()->count() > 0) {
+            //     return response()->json([
+            //         'success' => false,
+            //         'message' => 'No se puede eliminar la oficina porque tiene registros asociados.'
+            //     ], 422);
+            // }
+
+            $job->delete();
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Oficina eliminada exitosamente.'
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al eliminar la oficina: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function deleted()
+    {
+        $jobs = Job::onlyTrashed()->orderBy('deleted_at', 'desc')->paginate(10);
+        return view('jobs.deleted', compact('jobs'));
+    }
+
+    public function restore($id)
+    {
+        $job = Job::onlyTrashed()->findOrFail($id);
+        $job->restore();
+
+        return redirect()->route('jobs.deleted')
+            ->with('success', 'Oficina restaurada exitosamente.');
     }
 }

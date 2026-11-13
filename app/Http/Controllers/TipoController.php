@@ -10,7 +10,7 @@ class TipoController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['auth', 'role:admin|archivista']);
+        $this->middleware(['auth', 'role:admin|editor']);
     }
 
     public function index(Request $request)

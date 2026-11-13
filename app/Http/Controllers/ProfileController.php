@@ -36,7 +36,6 @@ class ProfileController extends Controller
 
         $request->validate([
             'telefono' => 'nullable|string|max:15',
-            'contacto_emergencia' => 'nullable|string|max:15',
             'email' => 'nullable|email|unique:personals,email,' . $personal->id,
             'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
             'username' => 'required|string|max:255|unique:personals,username,' . $personal->id,
@@ -92,7 +91,6 @@ class ProfileController extends Controller
         $personal->update([
             'username' => $request->username,
             'telefono' => $request->telefono,
-            'contacto_emergencia' => $request->contacto_emergencia,
             'email' => $request->email,
             'photo' => $photoPath,
         ]);

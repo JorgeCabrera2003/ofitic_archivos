@@ -45,7 +45,7 @@ class ArchivoController extends Controller
 
     public function edit($id)
     {
-        $Archivo = Archivo_Registro::findOrFail($id);
+        $Archivo = ArchivosRegistro::findOrFail($id);
         $jobs = Job::all();
         $roles = Role::all();
         return view('Archivo.edit', compact('Archivo', 'jobs', 'roles'));
@@ -55,7 +55,7 @@ class ArchivoController extends Controller
     // Mostrar un solo registro
     public function show($id)
     {
-        $Archivo = Archivo_Registro::find($id);
+        $Archivo = ArchivosRegistro::find($id);
 
         if ($Archivo) {
             return response()->json($Archivo);
@@ -104,7 +104,7 @@ class ArchivoController extends Controller
 
 
 
-        $Archivo = Archivo_Registro::create([
+        $Archivo = ArchivosRegistro::create([
             'cedula' => $request->cedula,
             'nac' => $request->nac,
             'nombre' => $request->nombre,
@@ -120,7 +120,7 @@ class ArchivoController extends Controller
 
     public function solicitud(Request $request)
     {
-        $query = SubidaArchivo_Registro::with('personal');
+        $query = SubidaArchivosRegistro::with('personal');
 
         if ($request->has('search') && $request->search) {
             $query->where('cedula', 'like', '%' . $request->search . '%');
@@ -133,7 +133,7 @@ class ArchivoController extends Controller
 
     public function verSolicitud($id)
     {
-        $solicitud = SubidaArchivo_Registro::with('personal')->findOrFail($id);
+        $solicitud = SubidaArchivosRegistro::with('personal')->findOrFail($id);
 
         return response()->json([
             'success' => true,
@@ -152,7 +152,7 @@ class ArchivoController extends Controller
 
     public function aprobarSolicitud($id)
     {
-        $solicitud = SubidaArchivo_Registro::findOrFail($id);
+        $solicitud = SubidaArchivosRegistro::findOrFail($id);
 
         // Validar que no esté ya aprobada
         if ($solicitud->estatus === 'Aprobada') {
@@ -180,7 +180,7 @@ class ArchivoController extends Controller
 
     public function denegarSolicitud($id)
     {
-        $solicitud = SubidaArchivo_Registro::findOrFail($id);
+        $solicitud = SubidaArchivosRegistro::findOrFail($id);
 
         if ($solicitud->estatus === 'Denegada') {
             return back()->with('info', 'La solicitud ya fue denegada.');
@@ -195,7 +195,7 @@ class ArchivoController extends Controller
     // Actualizar un registro existente
     public function update(Request $request, $id)
     {
-        $Archivo = Archivo_Registro::find($id);
+        $Archivo = ArchivosRegistro::find($id);
 
         if (!$Archivo) {
             return redirect()->route('Archivo.index')->with('error', 'Archivo no encontrado.');
@@ -287,7 +287,7 @@ class ArchivoController extends Controller
         $authUser = Auth::user();
 
         // Obtener el Archivo a eliminar
-        $Archivo = Archivo_Registro::find($id);
+        $Archivo = ArchivosRegistro::find($id);
 
         // Verificar si el Archivo existe
         if (!$Archivo) {
@@ -320,20 +320,20 @@ class ArchivoController extends Controller
             return response()->json([
                 'icon' => 'error',
                 'title' => 'Error',
-                'message' => 'Ocurrió un error al eliminar el Archivo_Registro: ' . $e->getMessage()
+                'message' => 'Ocurrió un error al eliminar el ArchivosRegistro: ' . $e->getMessage()
             ], 500);
         }
     }
 
     public function deleted()
     {
-        $deletedArchivos = Archivo_Registro::where('estatus', 'inactivo')->paginate(5);
+        $deletedArchivos = ArchivosRegistro::where('estatus', 'inactivo')->paginate(5);
         return view('Archivo.deleted', compact('deletedArchivos'));
     }
 
     public function restore($id)
     {
-        $Archivo = Archivo_Registro::where('estatus', 'inactivo')->findOrFail($id);
+        $Archivo = ArchivosRegistro::where('estatus', 'inactivo')->findOrFail($id);
         $Archivo->update(['estatus' => 'activo']);
 
         return response()->json(['message' => 'Archivo recuperado correctamente']);
@@ -341,7 +341,7 @@ class ArchivoController extends Controller
 
     public function buscarArchivo($cedula)
     {
-        $Archivo = Archivo_Registro::where('cedula', $cedula)->first();
+        $Archivo = ArchivosRegistro::where('cedula', $cedula)->first();
 
         if ($Archivo) {
             return response()->json([
