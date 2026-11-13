@@ -24,28 +24,32 @@ class RegistroController extends Controller
             ->orderBy('created_at', 'desc');
 
         // Filtros
-        if ($request->has('nro_registro') && $request->nro_registro) {
+        if ($request->filled('nro_registro')) {
             $query->where('nro_registro', 'like', '%' . $request->nro_registro . '%');
         }
 
-        if ($request->has('tipo') && $request->tipo) {
+        if ($request->filled('descripcion')) {
+            $query->where('descripcion', 'like', '%' . $request->descripcion . '%');
+        }
+
+        if ($request->filled('tipo')) {
             $query->where('tipo', $request->tipo);
         }
 
-        if ($request->has('oficina') && $request->oficina) {
+        if ($request->filled('oficina')) {
             $query->where('oficina', $request->oficina);
         }
 
         // Filtros por fecha
-        if ($request->has('fecha_desde') && $request->fecha_desde) {
+        if ($request->filled('fecha_desde')) {
             $query->whereDate('created_at', '>=', $request->fecha_desde);
         }
 
-        if ($request->has('fecha_hasta') && $request->fecha_hasta) {
+        if ($request->filled('fecha_hasta')) {
             $query->whereDate('created_at', '<=', $request->fecha_hasta);
         }
 
-        $registros = $query->paginate(10);
+        $registros = $query->paginate(10)->withQueryString();
         $tipos = Tipo::all();
         $oficinas = Job::all();
 
