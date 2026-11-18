@@ -2,11 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+}
+
 html, body {
-    height: 100%; /* Ocupa el 100% de la altura del viewport */
+    min-height: 100dvh;
     margin: 0;
     display: flex;
     flex-direction: column;
+}
+
+/* Transiciones táctiles y prevención de retraso de 300ms en móviles */
+button, a, [role="button"], input, select, textarea {
+    touch-action: manipulation;
+}
+
+/* Evitar zoom automático en iOS Safari al enfocar inputs */
+@media (pointer: coarse) {
+    input, select, textarea {
+        font-size: 16px !important;
+    }
 }
 
 /* Transiciones suaves de tema */
@@ -14,9 +31,59 @@ body {
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* Scrollbar sutil y moderno (Light y Dark) */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.04);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(156, 163, 175, 0.5);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(107, 114, 128, 0.8);
+}
+.dark ::-webkit-scrollbar-track {
+    background: rgba(31, 41, 55, 0.6);
+}
+.dark ::-webkit-scrollbar-thumb {
+    background: rgba(75, 85, 99, 0.7);
+    border-radius: 4px;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+    background: rgba(156, 163, 175, 0.9);
+}
+
+/* Contenedor de tabla con scroll táctil suave */
+.table-responsive-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    position: relative;
+}
+
+/* Feedback háptico en botones interactivos */
+.btn-tactile {
+    transition: transform 120ms cubic-bezier(0.32, 0.72, 0, 1), background-color 150ms ease, box-shadow 150ms ease;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.btn-tactile:active {
+    transform: scale(0.96);
+}
+
+/* Botones flotantes (FAB) respetando safe-areas en teléfonos modernos */
+.fab-btn {
+    bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)) !important;
+}
+
 /* Hacer que el footer esté siempre en la parte inferior */
 footer {
     margin-top: auto;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
 }
 
 /* Input de tipo fecha en modo oscuro */
