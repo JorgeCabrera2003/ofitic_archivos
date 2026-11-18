@@ -1,0 +1,14 @@
+.git
+.github
+.idea
+.vscode
+node_modules
+vendor
+ofitic_archivos.zip
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+.env
+.env.backup
+.phpunit.result.cache

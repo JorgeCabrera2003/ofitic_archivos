@@ -1,0 +1,94 @@
+services:
+  # Servidor Web Nginx
+  nginx:
+    image: nginx:alpine
+    container_name: ofitic_nginx
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    networks:
+      - ofitic_net
+
+  # Aplicación Laravel (PHP-FPM + Node.js)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ofitic-archivos-app
+    container_name: ofitic_app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+    environment:
+      APP_NAME: "Ofitic Archivos"
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: "http://localhost:8000"
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ofitic_archivos
+      DB_USERNAME: ofitic_user
+      DB_PASSWORD: ofitic_password
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - ofitic_net
+
+  # Base de Datos MySQL
+  db:
+    image: mysql:8.0
+    container_name: ofitic_db
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_DATABASE: ofitic_archivos
+      MYSQL_USER: ofitic_user
+      MYSQL_PASSWORD: ofitic_password
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - ofitic_mysql_data:/var/lib/mysql
+    networks:
+      - ofitic_net
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -proot_password || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  # phpMyAdmin para administración visual de la Base de Datos
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: ofitic_phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: ofitic_user
+      PMA_PASSWORD: ofitic_password
+      UPLOAD_LIMIT: 128M
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - ofitic_net
+
+volumes:
+  ofitic_mysql_data:
+    driver: local
+
+networks:
+  ofitic_net:
+    driver: bridge
