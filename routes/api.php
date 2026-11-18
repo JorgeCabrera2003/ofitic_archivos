@@ -15,4 +15,4 @@ use App\Http\Controllers\AsistenciaController;
 |
 */
 
-Route::post('/check-fingerprint', [AsistenciaController::class, 'store']);
+// Route::post('/check-fingerprint', [AsistenciaController::class, 'store']);
