@@ -2,36 +2,7 @@
 
 @section('content')
 <style>
-    /* Estilos base para los campos del formulario */
-    .registro-input-field {
-        padding: 0.5rem;
-        border: 1px solid #ccc;
-        border-radius: 0.25rem;
-        width: 100%;
-        font-size: 0.875rem;
-    }
-
-    .registro-select-field {
-        padding: 0.5rem;
-        border: 1px solid #ccc;
-        border-radius: 0.25rem;
-        width: 100%;
-        font-size: 0.875rem;
-    }
-
-    .registro-input-large {
-        flex-grow: 2;
-    }
-
-    .registro-input-small {
-        flex-grow: 1;
-    }
-
-    .left-5 {
-        left: 1.25rem;
-    }
-
-    /* Estilos para el modal */
+    /* Estilos base para el modal */
     .modal {
         display: none;
         position: fixed;
@@ -41,454 +12,469 @@
         width: 100%;
         height: 100%;
         overflow: auto;
-        background-color: rgba(0,0,0,0.8);
+        background-color: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(4px);
     }
 
     .modal-content {
-        background-color: #fefefe;
         margin: 5% auto;
-        padding: 20px;
-        border: 1px solid #888;
+        padding: 24px;
         width: 90%;
-        max-width: 800px;
-        border-radius: 8px;
-        max-height: 80vh;
+        max-width: 850px;
+        max-height: 85vh;
         overflow-y: auto;
-    }
-
-    .close {
-        color: #aaa;
-        float: right;
-        font-size: 28px;
-        font-weight: bold;
-        cursor: pointer;
-    }
-
-    .close:hover,
-    .close:focus {
-        color: black;
-        text-decoration: none;
     }
 
     .archivos-container {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: 15px;
-        margin-top: 20px;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
     }
 
     .archivo-item {
-        border: 1px solid #ddd;
-        border-radius: 5px;
-        padding: 10px;
+        border-radius: 8px;
+        padding: 12px;
         text-align: center;
-        background-color: #f9f9f9;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .archivo-item:hover {
+        transform: translateY(-2px);
     }
 
     .archivo-imagen {
         max-width: 100%;
-        max-height: 150px;
+        max-height: 140px;
         object-fit: contain;
+        margin: 0 auto 10px;
+        border-radius: 6px;
     }
 
     .archivo-icono {
-        font-size: 48px;
-        color: #666;
+        font-size: 42px;
         margin-bottom: 10px;
     }
 
     .archivo-nombre {
         word-break: break-word;
-        font-size: 14px;
-        margin-bottom: 10px;
+        font-size: 13px;
+        margin-bottom: 12px;
+        line-height: 1.3;
     }
 
     .archivo-acciones {
         display: flex;
         justify-content: center;
-        gap: 10px;
+        gap: 8px;
     }
 
-    /* Estilos para el campo de observación */
-    .observacion-container {
-        margin: 15px 0;
-        padding: 10px;
-        background-color: #f8f9fa;
-        border-radius: 5px;
-        border-left: 4px solid #007bff;
-    }
-
-    .observacion-label {
-        font-weight: bold;
-        margin-bottom: 5px;
-        color: #495057;
-    }
-
-    .observacion-text {
-        color: #6c757d;
-        font-size: 0.9rem;
-        line-height: 1.4;
-    }
-
-    /* Estilos para los filtros */
-    .filtros-container {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 12px;
-        margin-bottom: 1rem;
-        padding: 15px;
-        background-color: #f8f9fa;
-        border-radius: 8px;
-        border: 1px solid #e9ecef;
-    }
-
-    .filtro-group {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .filtro-label {
-        font-size: 0.875rem;
-        font-weight: 600;
-        margin-bottom: 0.5rem;
-        color: #495057;
-    }
-
-    .fecha-input {
-        padding: 0.5rem;
-        border: 1px solid #ced4da;
-        border-radius: 0.25rem;
-        font-size: 0.875rem;
-    }
-
-    .btn-buscar {
-        background-color: #007bff;
-        color: white;
-        padding: 0.5rem 1rem;
-        border: none;
-        border-radius: 0.25rem;
-        cursor: pointer;
-        font-size: 0.875rem;
-        font-weight: 500;
-        align-self: end;
-        height: fit-content;
-    }
-
-    .btn-buscar:hover {
-        background-color: #0056b3;
-    }
-
-    .btn-limpiar {
-        background-color: #6c757d;
-        color: white;
-        padding: 0.5rem 1rem;
-        border: none;
-        border-radius: 0.25rem;
-        cursor: pointer;
-        font-size: 0.875rem;
-        font-weight: 500;
-        align-self: end;
-        height: fit-content;
-    }
-
-    .btn-limpiar:hover {
-        background-color: #545b62;
-    }
-
-    .filtros-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 1rem;
-        cursor: pointer;
-        padding: 0.5rem;
-        background-color: #e9ecef;
-        border-radius: 0.25rem;
-    }
-
-    .filtros-header h3 {
-        margin: 0;
-        font-size: 1rem;
-        color: #495057;
-    }
-
+    /* Transición de acordeón de filtros */
     .filtros-content {
         display: none;
+        animation: fadeIn 0.25s ease-in-out;
     }
 
     .filtros-content.active {
         display: block;
     }
 
-    /* Estilos para pantallas pequeñas (hasta 767px) */
-    @media (max-width: 767px) {
-        .filtros-container {
-            grid-template-columns: 1fr;
-            gap: 8px;
-        }
-
-        .btn-buscar, .btn-limpiar {
-            width: 100%;
-            margin-top: 0.5rem;
-        }
-
-        .archivos-container {
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-        }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-6px); }
+        to { opacity: 1; transform: translateY(0); }
     }
 
-    tbody tr {
-        height: 1rem;
-    }
-    
-    tbody td {
-        padding: 0.25rem 0.2rem;
-    }
-    
-    tbody tr:not(:last-child) {
-        margin-bottom: 0.2rem;
-    }
-    
-    tbody tr {
-        height: 1rem;
-        margin-bottom: 0.2rem;
-    }
-    
-    tbody td {
-        padding: 0.4rem 0.5rem;
+    #filtros-icon {
+        transition: transform 0.2s ease-in-out;
+        display: inline-block;
     }
 
-    /* Estilos para pantallas grandes (768px en adelante) */
-    @media (min-width: 768px) {
-        .filtros-container {
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        }
+    #filtros-icon.rotated {
+        transform: rotate(180deg);
     }
 </style>
-<div class="py-12">
+
+<div class="py-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden">
+        <div class="bg-white dark:bg-gray-800 shadow-xl rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-700/80 transition-colors">
             <div class="p-6 text-gray-900 dark:text-gray-100">
 
-                <h1 class="text-xl sm:text-3xl font-semibold mb-4">Lista de Registros</h1>
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 pb-4 border-b border-gray-200 dark:border-gray-700 gap-3">
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-800 dark:text-white flex items-center gap-2">
+                        <i class="fas fa-folder-open text-blue-600 dark:text-blue-400"></i>
+                        Lista de Registros
+                    </h1>
 
-                <!-- Header de filtros con acordeón -->
-                <div class="filtros-header" onclick="toggleFiltros()">
-                    <h3>🔍 Filtros de Búsqueda</h3>
-                    <span id="filtros-icon">▼</span>
+                    @if(request()->anyFilled(['nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_doc_desde', 'fecha_doc_hasta', 'fecha_desde', 'fecha_hasta']))
+                        <button onclick="limpiarFiltros()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:underline">
+                            <i class="fas fa-times-circle"></i> Quitar todos los filtros
+                        </button>
+                    @endif
                 </div>
 
-                <!-- Formulario de filtros -->
-                <form method="GET" action="{{ route('registro.index') }}" id="filtrosForm" class="filtros-content">
-                    <div class="filtros-container">
-                        <!-- Búsqueda por número de registro -->
-                        <div class="filtro-group">
-                            <label class="filtro-label">Número de Registro</label>
-                            <input type="text" name="nro_registro" placeholder="Ej: REG-001" 
-                                   value="{{ request('nro_registro') }}" class="registro-input-field">
+                <!-- SECCIÓN DE FILTROS REDISEÑADA -->
+                <div class="mb-6 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden bg-gray-50/50 dark:bg-gray-800/60 shadow-sm">
+                    <!-- Header de filtros clickeable con acordeón -->
+                    <button type="button" 
+                            onclick="toggleFiltros()" 
+                            class="w-full flex items-center justify-between px-5 py-3.5 bg-gray-100 hover:bg-gray-200/80 dark:bg-gray-700/60 dark:hover:bg-gray-700 transition text-left focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <div class="flex items-center gap-2.5">
+                            <span class="p-1.5 rounded-lg bg-blue-100 dark:bg-blue-900/60 text-blue-600 dark:text-blue-400">
+                                <i class="fas fa-filter text-sm"></i>
+                            </span>
+                            <span class="font-semibold text-sm sm:text-base text-gray-800 dark:text-gray-200">
+                                Filtros de Búsqueda
+                            </span>
+                            @if(request()->anyFilled(['nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_doc_desde', 'fecha_doc_hasta', 'fecha_desde', 'fecha_hasta']))
+                                <span class="bg-blue-600 text-white text-xs font-semibold px-2 py-0.5 rounded-full ml-1">
+                                    Filtros activos
+                                </span>
+                            @endif
                         </div>
+                        <span id="filtros-icon" class="text-gray-500 dark:text-gray-400 text-sm">
+                            <i class="fas fa-chevron-down"></i>
+                        </span>
+                    </button>
 
-                        <!-- Búsqueda por descripción -->
-                        <div class="filtro-group">
-                            <label class="filtro-label">Descripción</label>
-                            <input type="text" name="descripcion" placeholder="Buscar en descripción..." 
-                                   value="{{ request('descripcion') }}" class="registro-input-field">
-                        </div>
+                    <!-- Formulario de filtros -->
+                    <form method="GET" action="{{ route('registro.index') }}" id="filtrosForm" class="filtros-content p-5 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/90">
+                        <div class="filtros-grid">
+                            <!-- FILA 1: DATOS PRINCIPALES (12 COLS: 3 + 6 + 3) -->
+                            <!-- 1. Búsqueda por número de registro (3 columnas) -->
+                            <div class="filtro-item-registro">
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1.5">
+                                    <i class="fas fa-hashtag text-gray-400 mr-1"></i> N° de Registro
+                                </label>
+                                <input type="text" name="nro_registro" placeholder="Ej: REG-001" 
+                                       value="{{ request('nro_registro') }}" 
+                                       class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm h-[38px]">
+                            </div>
 
-                        <!-- Filtro por tipo -->
-                        <div class="filtro-group">
-                            <label class="filtro-label">Tipo</label>
-                            <select name="tipo" class="registro-select-field">
-                                <option value="">Todos los tipos</option>
-                                @foreach($tipos as $tipo)
-                                    <option value="{{ $tipo->id }}" {{ request('tipo') == $tipo->id ? 'selected' : '' }}>
-                                        {{ $tipo->nombre }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
+                            <!-- 2. Búsqueda por descripción (6 columnas: Espaciosa) -->
+                            <div class="filtro-item-descripcion">
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1.5">
+                                    <i class="fas fa-align-left text-gray-400 mr-1"></i> Descripción
+                                </label>
+                                <input type="text" name="descripcion" placeholder="Buscar en la descripción del registro..." 
+                                       value="{{ request('descripcion') }}" 
+                                       class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm h-[38px]">
+                            </div>
 
-                        <!-- Filtro por oficina -->
-                        <div class="filtro-group">
-                            <label class="filtro-label">Oficina</label>
-                            <select name="oficina" class="registro-select-field">
-                                <option value="">Todas las oficinas</option>
-                                @foreach($oficinas as $oficina)
-                                    <option value="{{ $oficina->id }}" {{ request('oficina') == $oficina->id ? 'selected' : '' }}>
-                                        {{ $oficina->nombre }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
+                            <!-- 3. Filtro por oficina (3 columnas) -->
+                            <div class="filtro-item-oficina">
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1.5">
+                                    <i class="fas fa-building text-gray-400 mr-1"></i> Oficina
+                                </label>
+                                <select name="oficina" class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm h-[38px]">
+                                    <option value="">Todas las oficinas</option>
+                                    @foreach($oficinas as $oficina)
+                                        <option value="{{ $oficina->id }}" {{ request('oficina') == $oficina->id ? 'selected' : '' }}>
+                                             {{ $oficina->nombre }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
 
-                        <!-- Filtro por fecha desde -->
-                        <div class="filtro-group">
-                            <label class="filtro-label">Fecha Desde</label>
-                            <input type="date" name="fecha_desde" 
-                                   value="{{ request('fecha_desde') }}" class="fecha-input">
-                        </div>
+                            <!-- FILA 2: TIPO Y FECHA DE CREACIÓN DEL DOCUMENTO (12 COLS: 4 + 4 + 4) -->
+                            <!-- 4. Filtro por tipo (4 columnas) -->
+                            <div class="filtro-item-tipo">
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1.5">
+                                    <i class="fas fa-tag text-gray-400 mr-1"></i> Tipo
+                                </label>
+                                <select name="tipo" class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm h-[38px]">
+                                    <option value="">Todos los tipos</option>
+                                    @foreach($tipos as $tipo)
+                                        <option value="{{ $tipo->id }}" {{ request('tipo') == $tipo->id ? 'selected' : '' }}>
+                                            {{ $tipo->nombre }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
 
-                        <!-- Filtro por fecha hasta -->
-                        <div class="filtro-group">
-                            <label class="filtro-label">Fecha Hasta</label>
-                            <input type="date" name="fecha_hasta" 
-                                   value="{{ request('fecha_hasta') }}" class="fecha-input">
-                        </div>
+                            <!-- 5. Filtro por fecha del documento desde (4 columnas) -->
+                            <div class="filtro-item-doc-desde">
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1.5">
+                                    <i class="fas fa-calendar-day text-blue-500 mr-1"></i> Fecha Doc. Desde
+                                </label>
+                                <input type="date" name="fecha_doc_desde" 
+                                       value="{{ request('fecha_doc_desde') }}" 
+                                       class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm h-[38px]">
+                            </div>
 
-                        <!-- Botones de acción -->
-                        <div class="filtro-group" style="display: flex; gap: 10px;">
-                            <button type="submit" class="btn-buscar">
-                                <i class="fas fa-search"></i> Buscar
-                            </button>
-                            <button type="button" onclick="limpiarFiltros()" class="btn-limpiar">
-                                <i class="fas fa-times"></i> Limpiar
-                            </button>
+                            <!-- 6. Filtro por fecha del documento hasta (4 columnas) -->
+                            <div class="filtro-item-doc-hasta">
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1.5">
+                                    <i class="fas fa-calendar-check text-blue-500 mr-1"></i> Fecha Doc. Hasta
+                                </label>
+                                <input type="date" name="fecha_doc_hasta" 
+                                       value="{{ request('fecha_doc_hasta') }}" 
+                                       class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm h-[38px]">
+                            </div>
+
+                            <!-- FILA 3: FECHA DE REGISTRO EN SISTEMA Y ACCIONES (12 COLS: 4 + 4 + 4) -->
+                            <!-- 7. Filtro por fecha de registro desde (4 columnas) -->
+                            <div class="filtro-item-reg-desde">
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1.5">
+                                    <i class="fas fa-calendar-alt text-gray-400 mr-1"></i> Fecha Reg. Desde
+                                </label>
+                                <input type="date" name="fecha_desde" 
+                                       value="{{ request('fecha_desde') }}" 
+                                       class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm h-[38px]">
+                            </div>
+
+                            <!-- 8. Filtro por fecha de registro hasta (4 columnas) -->
+                            <div class="filtro-item-reg-hasta">
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1.5">
+                                    <i class="fas fa-calendar-check text-gray-400 mr-1"></i> Fecha Reg. Hasta
+                                </label>
+                                <input type="date" name="fecha_hasta" 
+                                       value="{{ request('fecha_hasta') }}" 
+                                       class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm h-[38px]">
+                            </div>
+
+                            <!-- 9. Botones de acción alineados (4 columnas: Buscar y Limpiar) -->
+                            <div class="filtro-item-acciones">
+                                <button type="submit" 
+                                        class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg shadow-sm hover:shadow transition flex items-center justify-center gap-1.5 text-sm h-[38px] whitespace-nowrap">
+                                    <i class="fas fa-search text-xs"></i> Buscar
+                                </button>
+                                <button type="button" 
+                                        onclick="limpiarFiltros()" 
+                                        class="bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 font-medium px-3.5 py-2 rounded-lg transition flex items-center justify-center gap-1.5 text-sm h-[38px] whitespace-nowrap"
+                                        title="Limpiar filtros">
+                                    <i class="fas fa-undo text-xs"></i> Limpiar
+                                </button>
+                            </div>
                         </div>
+                    </form>
+                </div>
+
+                <!-- Información de filtros aplicados en modo oscuro/claro -->
+                @if(request()->anyFilled(['nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_doc_desde', 'fecha_doc_hasta', 'fecha_desde', 'fecha_hasta']))
+                <div class="mb-5 p-3.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/80 rounded-xl shadow-sm">
+                    <div class="flex items-center gap-2 mb-2 text-xs font-bold text-blue-900 dark:text-blue-300 uppercase tracking-wider">
+                        <i class="fas fa-info-circle"></i> Filtros aplicados actualmente:
                     </div>
-                </form>
-
-                <!-- Información de filtros aplicados -->
-                @if(request()->anyFilled(['nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_desde', 'fecha_hasta']))
-                <div class="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                    <h4 class="font-semibold text-blue-800 mb-2">Filtros aplicados:</h4>
                     <div class="flex flex-wrap gap-2">
                         @if(request('nro_registro'))
-                        <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">
-                            N° Registro: {{ request('nro_registro') }}
+                        <span class="inline-flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 text-xs font-semibold px-3 py-1 rounded-full border border-blue-200 dark:border-blue-700">
+                            <strong>N°:</strong> {{ request('nro_registro') }}
                         </span>
                         @endif
                         @if(request('descripcion'))
-                        <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">
-                            Descripción: {{ request('descripcion') }}
+                        <span class="inline-flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 text-xs font-semibold px-3 py-1 rounded-full border border-blue-200 dark:border-blue-700">
+                            <strong>Descripción:</strong> {{ request('descripcion') }}
                         </span>
                         @endif
                         @if(request('tipo'))
-                        <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">
-                            Tipo: {{ $tipos->firstWhere('id', request('tipo'))->nombre ?? 'N/A' }}
+                        <span class="inline-flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 text-xs font-semibold px-3 py-1 rounded-full border border-blue-200 dark:border-blue-700">
+                            <strong>Tipo:</strong> {{ $tipos->firstWhere('id', request('tipo'))->nombre ?? 'N/A' }}
                         </span>
                         @endif
                         @if(request('oficina'))
-                        <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">
-                            Oficina: {{ $oficinas->firstWhere('id', request('oficina'))->nombre ?? 'N/A' }}
+                        <span class="inline-flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 text-xs font-semibold px-3 py-1 rounded-full border border-blue-200 dark:border-blue-700">
+                            <strong>Oficina:</strong> {{ $oficinas->firstWhere('id', request('oficina'))->nombre ?? 'N/A' }}
+                        </span>
+                        @endif
+                        @if(request('fecha_doc_desde'))
+                        <span class="inline-flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 text-xs font-semibold px-3 py-1 rounded-full border border-blue-200 dark:border-blue-700">
+                            <strong>Doc. Desde:</strong> {{ \Carbon\Carbon::parse(request('fecha_doc_desde'))->format('d/m/Y') }}
+                        </span>
+                        @endif
+                        @if(request('fecha_doc_hasta'))
+                        <span class="inline-flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 text-xs font-semibold px-3 py-1 rounded-full border border-blue-200 dark:border-blue-700">
+                            <strong>Doc. Hasta:</strong> {{ \Carbon\Carbon::parse(request('fecha_doc_hasta'))->format('d/m/Y') }}
                         </span>
                         @endif
                         @if(request('fecha_desde'))
-                        <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">
-                            Desde: {{ \Carbon\Carbon::parse(request('fecha_desde'))->format('d/m/Y') }}
+                        <span class="inline-flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 text-xs font-semibold px-3 py-1 rounded-full border border-blue-200 dark:border-blue-700">
+                            <strong>Reg. Desde:</strong> {{ \Carbon\Carbon::parse(request('fecha_desde'))->format('d/m/Y') }}
                         </span>
                         @endif
                         @if(request('fecha_hasta'))
-                        <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">
-                            Hasta: {{ \Carbon\Carbon::parse(request('fecha_hasta'))->format('d/m/Y') }}
+                        <span class="inline-flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 text-xs font-semibold px-3 py-1 rounded-full border border-blue-200 dark:border-blue-700">
+                            <strong>Reg. Hasta:</strong> {{ \Carbon\Carbon::parse(request('fecha_hasta'))->format('d/m/Y') }}
                         </span>
                         @endif
                     </div>
                 </div>
                 @endif
 
-                <div class="overflow-x-auto mt-4">
-                    <table class="min-w-full border border-gray-300 dark:border-gray-700 text-sm">
-                        <thead class="bg-gray-200 dark:bg-gray-700 text-base">
+                <!-- TABLA DE REGISTROS -->
+                <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
+                        <thead class="bg-gray-100 dark:bg-gray-700/80 text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
                             <tr>
-                                <th>N° Registro</th>
-                                <th>Descripción</th>
-                                <th>Archivista</th>
-                                <th>Oficina</th>
-                                <th>Tipo</th>
-                                <th>Fecha</th>
-                                <th>Archivos</th>
+                                <th scope="col" class="px-4 py-3 text-center">N° Registro</th>
+                                <th scope="col" class="px-4 py-3 text-left min-w-[220px] max-w-xs">Descripción</th>
+                                <th scope="col" class="px-4 py-3 text-center">Archivista</th>
+                                <th scope="col" class="px-4 py-3 text-center">Oficina</th>
+                                <th scope="col" class="px-4 py-3 text-center">Tipo</th>
+                                <th scope="col" class="px-4 py-3 text-center">Fecha</th>
+                                <th scope="col" class="px-4 py-3 text-center">Archivos</th>
                                 @if (!auth()->user()->hasAnyRole('user'))
-                                <th>Acciones</th>
+                                <th scope="col" class="px-4 py-3 text-center">Acciones</th>
                                 @endif
                             </tr>
                         </thead>
-                        <tbody class="text-base text-center">
-                            @foreach($registros as $registro)
-                            <tr class="border-b dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
-                                <td>{{ $registro->nro_registro }}</td>
-                                <td>{{ Str::limit($registro->descripcion, 50) }}</td>
-                                <td>{{ $registro->personal->nombre ?? 'N/A' }} {{ $registro->personal->apellido ?? '' }}</td>
-                                <td>{{ $registro->ubicacion->nombre ?? 'N/A' }}</td>
-                                <td>{{ $registro->tipo_archivo->nombre ?? 'N/A' }}</td>
-                                <td>{{ $registro->created_at->format('d/m/Y') }}</td>
-                                <td>
-                                    @if($registro->archivos->count() > 0)
-                                        <span class="text-gray-600">({{ $registro->archivos->count() }})</span>
+                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800 text-center text-sm">
+                            @forelse($registros as $registro)
+                            <tr class="hover:bg-blue-50/40 dark:hover:bg-gray-700/50 transition-colors">
+                                <td class="px-4 py-3 font-semibold text-gray-900 dark:text-gray-100 whitespace-nowrap">
+                                    {{ $registro->nro_registro }}
+                                </td>
+
+                                <!-- COLUMNA DESCRIPCIÓN CON MÁXIMO 2 LÍNEAS VISIBLES Y TOOLTIP FLOTANTE INTELIGENTE -->
+                                <td class="px-4 py-3 text-left">
+                                    <div class="desc-cell-trigger group cursor-pointer inline-block w-full"
+                                         data-desc="{{ $registro->descripcion }}"
+                                         data-reg="{{ $registro->nro_registro }}">
+                                        <!-- Texto restringido a un máximo de 2 líneas -->
+                                        <p class="line-clamp-2-custom text-gray-800 dark:text-gray-200 leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                                            {{ $registro->descripcion }}
+                                        </p>
+                                    </div>
+                                </td>
+
+                                <td class="px-4 py-3 text-gray-700 dark:text-gray-300 whitespace-nowrap" 
+                                    title="{{ $registro->personal ? ($registro->personal->nombre . ' ' . $registro->personal->apellido) : 'N/A' }}">
+                                    @if($registro->personal)
+                                        <div class="leading-tight flex flex-col items-center">
+                                            <span class="font-medium text-gray-800 dark:text-gray-200">{{ $registro->personal->primer_nombre }}</span>
+                                            <span class="text-gray-600 dark:text-gray-400">{{ $registro->personal->primer_apellido }}</span>
+                                        </div>
                                     @else
-                                        <span class="text-gray-400">(0)</span>
+                                        N/A
                                     @endif
                                 </td>
-                                @if (!auth()->user()->hasAnyRole('user'))
-                                <td class="px-4 py-2 flex justify-center items-center space-x-1">
-                                    <!-- Botón para ver archivos (más pequeño) -->
+
+                                <td class="px-4 py-3 text-gray-700 dark:text-gray-300">
+                                    {{ $registro->ubicacion->nombre ?? 'N/A' }}
+                                </td>
+
+                                <td class="px-4 py-3">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border border-gray-300 dark:border-gray-600">
+                                        {{ $registro->tipo_archivo->nombre ?? 'N/A' }}
+                                    </span>
+                                </td>
+
+                                <td class="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
+                                    {{ $registro->created_at->format('d/m/Y') }}
+                                </td>
+
+                                <td class="px-4 py-3 whitespace-nowrap">
                                     @if($registro->archivos->count() > 0)
-                                        <button onclick="mostrarArchivos({{ $registro->id }})" 
-                                                class="bg-green-500 text-white p-1 rounded hover:bg-green-600 transition text-xs"
-                                                title="Ver archivos">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
+                                            <i class="fas fa-paperclip"></i> ({{ $registro->archivos->count() }})
+                                        </span>
                                     @else
-                                        <button class="bg-gray-300 text-gray-500 p-1 rounded cursor-default text-xs" disabled
-                                                title="Sin archivos">
-                                            <i class="fas fa-eye-slash"></i>
-                                        </button>
+                                        <span class="text-gray-400 dark:text-gray-500 text-xs">(0)</span>
                                     @endif
-                                    
-                                    @if(auth()->user()->hasRole('admin') || (auth()->user()->hasRole('editor')))
-                                    <!-- Botones de editar y eliminar -->
-                                    <a href="{{ route('registro.edit', $registro->id) }}"
-                                        class="bg-blue-500 text-white p-1 rounded hover:bg-blue-600 transition text-xs"
-                                        title="Editar registro">
-                                        <i class="fas fa-edit"></i>
-                                    </a>
+                                </td>
 
-                                    <form action="{{ route('registro.destroy', $registro->id) }}" method="POST"
-                                        class="delete-form">
-                                        @csrf
+                                @if (!auth()->user()->hasAnyRole('user'))
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <div class="flex justify-center items-center gap-1.5">
+                                        <!-- Botón para ver archivos -->
+                                        @if($registro->archivos->count() > 0)
+                                            <button onclick="mostrarArchivos({{ $registro->id }})" 
+                                                    class="bg-emerald-600 hover:bg-emerald-700 text-white w-7 h-7 rounded-lg flex items-center justify-center transition shadow-sm"
+                                                    title="Ver archivos">
+                                                <i class="fas fa-eye text-xs"></i>
+                                            </button>
+                                        @else
+                                            <button class="bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500 w-7 h-7 rounded-lg flex items-center justify-center cursor-not-allowed" disabled
+                                                    title="Sin archivos">
+                                                <i class="fas fa-eye-slash text-xs"></i>
+                                            </button>
+                                        @endif
                                         
-                                        {{-- CAMBIO: Vuelve a usar PATCH, ya que es el método que tu ruta soporta --}}
-                                        @method('PATCH') 
+                                        @if(auth()->user()->hasRole('admin') || (auth()->user()->hasRole('editor')))
+                                        <!-- Botón Editar -->
+                                        <a href="{{ route('registro.edit', $registro->id) }}"
+                                            class="bg-blue-600 hover:bg-blue-700 text-white w-7 h-7 rounded-lg flex items-center justify-center transition shadow-sm"
+                                            title="Editar registro">
+                                            <i class="fas fa-edit text-xs"></i>
+                                        </a>
 
-                                        <button type="submit"
-                                                class="bg-red-500 text-white p-1 rounded hover:bg-red-600 transition text-xs"
-                                                title="Eliminar registro">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </form>
-                                    @endif  
+                                        <!-- Botón Eliminar -->
+                                        <form action="{{ route('registro.destroy', $registro->id) }}" method="POST"
+                                            class="delete-form inline">
+                                            @csrf
+                                            @method('PATCH') 
+                                            <button type="submit"
+                                                    class="bg-red-600 hover:bg-red-700 text-white w-7 h-7 rounded-lg flex items-center justify-center transition shadow-sm"
+                                                    title="Eliminar registro">
+                                                <i class="fas fa-trash text-xs"></i>
+                                            </button>
+                                        </form>
+                                        @endif  
+                                    </div>
                                 </td>
                                 @endif
                             </tr>
-                            @endforeach
+                            @empty
+                            <tr>
+                                <td colspan="8" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
+                                    <div class="flex flex-col items-center justify-center gap-2">
+                                        <i class="fas fa-inbox text-3xl text-gray-400 dark:text-gray-600"></i>
+                                        <span>No se encontraron registros que coincidan con la búsqueda.</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
 
-                <div class="mt-4">
+                <!-- Paginación -->
+                <div class="mt-6">
                     {{ $registros->appends(request()->query())->links() }}
                 </div>
 
             </div>
         </div>
     </div>
+
     @if (auth()->user()->hasAnyRole(['admin', 'editor']))
     <a href="{{ route('registro.create') }}"
-        class="fixed bottom-5 inferior right-5 bg-blue-500 text-white rounded-full w-16 h-16 flex items-center justify-center shadow-lg hover:bg-blue-600 transition-all">
-        <i class="fas fa-plus text-2xl"></i>
+        class="fixed bottom-6 right-6 z-40 bg-blue-600 text-white rounded-full w-14 h-14 flex items-center justify-center shadow-2xl hover:bg-blue-500 hover:scale-105 transition-all focus:outline-none focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800"
+        title="Crear Nuevo Registro">
+        <i class="fas fa-plus text-xl"></i>
     </a>
     @endif
 </div>
 
-<!-- Modal para mostrar archivos -->
+<!-- Modal para mostrar archivos con modo oscuro optimizado -->
 <div id="archivosModal" class="modal">
-    <div class="modal-content">
-        <span class="close">&times;</span>
-        <h2 class="text-xl font-semibold mb-4">Archivos del Registro</h2>
+    <div class="modal-content bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-gray-200 dark:border-gray-700">
+            <h2 class="text-xl font-bold flex items-center gap-2 text-gray-900 dark:text-white">
+                <i class="fas fa-folder-open text-blue-500"></i> Archivos del Registro
+            </h2>
+            <button type="button" class="close text-gray-400 hover:text-gray-700 dark:hover:text-white text-2xl font-bold transition focus:outline-none">&times;</button>
+        </div>
+
+        <!-- Banner de datos del Registro (N° y Fecha de Registro en Sistema) -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-4 py-2.5 bg-gray-50 dark:bg-gray-700/50 rounded-xl mb-4 border border-gray-200 dark:border-gray-600/70 text-xs text-gray-600 dark:text-gray-300">
+            <div class="flex items-center gap-1.5 font-semibold text-gray-800 dark:text-gray-200">
+                <i class="fas fa-hashtag text-blue-500"></i>
+                <span>N° Registro:</span>
+                <span id="modalNroRegistro" class="font-bold text-blue-600 dark:text-blue-400 font-mono text-sm ml-1"></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <i class="fas fa-calendar-alt text-blue-500"></i>
+                <span>Fecha registro en sistema:</span>
+                <strong id="modalFechaRegistro" class="text-gray-800 dark:text-gray-100 font-semibold ml-1"></strong>
+            </div>
+        </div>
         
         <!-- Sección de observación -->
-        <div id="observacionContainer" class="observacion-container">
-            <div class="observacion-label">Observación:</div>
-            <div id="observacionText" class="observacion-text">Cargando...</div>
+        <div id="observacionContainer" class="observacion-container bg-blue-50 dark:bg-gray-700/60 border-l-4 border-blue-500 p-3.5 rounded-r-lg mb-4">
+            <div class="observacion-label font-bold text-xs uppercase tracking-wider text-blue-800 dark:text-blue-300 mb-1 flex items-center gap-1.5">
+                <i class="fas fa-sticky-note"></i> Observación:
+            </div>
+            <div id="observacionText" class="observacion-text text-gray-700 dark:text-gray-200 text-sm leading-relaxed">Cargando...</div>
         </div>
         
         <div id="archivosContainer" class="archivos-container">
@@ -497,46 +483,53 @@
     </div>
 </div>
 
-<!-- Incluir SweetAlert2 -->
+<!-- Tooltip Flotante Global (evita cortes por overflow de la tabla y se auto-posiciona arriba o abajo inteligentemente) -->
+<div id="dynamic-desc-tooltip" 
+     class="fixed hidden z-[99999] pointer-events-none transition-all duration-150 opacity-0 bg-gray-900/95 dark:bg-slate-900/95 backdrop-blur-md text-gray-100 rounded-xl shadow-2xl border border-gray-700/80 p-3.5 w-[340px] max-w-[90vw] text-left text-xs leading-relaxed">
+    <div class="flex items-center justify-between border-b border-gray-700/70 pb-1.5 mb-2">
+        <div class="flex items-center gap-1.5 font-bold text-blue-400 text-xs">
+            <i class="fas fa-align-left"></i>
+            <span>Descripción Completa</span>
+        </div>
+        <span id="dynamic-desc-tooltip-reg" class="text-[10px] text-gray-300 font-mono font-semibold bg-gray-800 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-gray-700"></span>
+    </div>
+    <div id="dynamic-desc-tooltip-content" class="text-gray-200 text-xs max-h-48 overflow-y-auto pr-1 whitespace-normal break-words leading-relaxed font-normal"></div>
+    <div id="dynamic-desc-tooltip-arrow" class="absolute w-2.5 h-2.5 bg-gray-900 dark:bg-slate-900 border-gray-700/80 rotate-45"></div>
+</div>
+
+<!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-    // Función para mostrar/ocultar filtros
+    // Función para mostrar/ocultar filtros con animación
     function toggleFiltros() {
         const filtrosContent = document.getElementById('filtrosForm');
         const filtrosIcon = document.getElementById('filtros-icon');
         
         filtrosContent.classList.toggle('active');
-        filtrosIcon.textContent = filtrosContent.classList.contains('active') ? '▲' : '▼';
+        filtrosIcon.classList.toggle('rotated');
     }
 
     // Función para limpiar todos los filtros
     function limpiarFiltros() {
-        // Resetear el formulario
         document.getElementById('filtrosForm').reset();
-        
-        // Redirigir a la página sin parámetros de búsqueda
         window.location.href = "{{ route('registro.index') }}";
     }
 
-    // Mostrar filtros si hay alguno aplicado
+    // Mostrar filtros si hay alguno aplicado por defecto
     document.addEventListener('DOMContentLoaded', function() {
-        @if(request()->anyFilled(['nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_desde', 'fecha_hasta']))
+        @if(request()->anyFilled(['nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_doc_desde', 'fecha_doc_hasta', 'fecha_desde', 'fecha_hasta']))
         toggleFiltros();
         @endif
     });
 
-    // Obtener el modal
+    // Modal logic
     var modal = document.getElementById("archivosModal");
-    
-    // Obtener el elemento <span> que cierra el modal
     var span = document.getElementsByClassName("close")[0];
     
-    // Cuando el usuario hace clic en <span> (x), cerrar el modal
     span.onclick = function() {
         modal.style.display = "none";
     }
     
-    // Cuando el usuario hace clic en cualquier lugar fuera del modal, cerrarlo
     window.onclick = function(event) {
         if (event.target == modal) {
             modal.style.display = "none";
@@ -547,7 +540,6 @@
     function mostrarArchivos(registroId) {
         document.getElementById('loading').style.display = 'flex';
         
-        // Hacer una solicitud AJAX para obtener los archivos
         fetch(`/registro/${registroId}/archivos`)
             .then(response => {
                 if (!response.ok) {
@@ -557,72 +549,89 @@
             })
             .then(data => {
                 document.getElementById('loading').style.display = 'none';
-                console.log(data);
                 
                 const container = document.getElementById('archivosContainer');
-                const observacionContainer = document.getElementById('observacionText');
+                const observacionText = document.getElementById('observacionText');
+                const modalNroRegistro = document.getElementById('modalNroRegistro');
+                const modalFechaRegistro = document.getElementById('modalFechaRegistro');
+                
                 container.innerHTML = '';
                 
+                // Mostrar datos principales del registro
+                if (modalNroRegistro) {
+                    modalNroRegistro.textContent = data.nro_registro ? data.nro_registro : ('#' + registroId);
+                }
+                if (modalFechaRegistro) {
+                    modalFechaRegistro.textContent = data.fecha_creacion_registro ? data.fecha_creacion_registro : 'N/A';
+                }
+
                 // Mostrar la observación
-                if (data.observacion) {
-                    observacionContainer.textContent = data.observacion;
+                if (data.observacion && data.observacion.trim() !== '') {
+                    observacionText.textContent = data.observacion;
                 } else {
-                    observacionContainer.textContent = 'No hay observaciones para este registro.';
+                    observacionText.textContent = 'No hay observaciones para este registro.';
                 }
                 
-                if (data.archivos.length === 0) {
-                    container.innerHTML = '<p class="text-center w-full">No hay archivos para este registro.</p>';
+                if (!data.archivos || data.archivos.length === 0) {
+                    container.innerHTML = '<p class="text-center w-full col-span-full py-4 text-gray-500 dark:text-gray-400">No hay archivos adjuntos en este registro.</p>';
                 } else {
                     data.archivos.forEach(archivo => {
                         const archivoItem = document.createElement('div');
-                        archivoItem.className = 'archivo-item';
+                        archivoItem.className = 'archivo-item bg-gray-50 dark:bg-gray-700/70 border border-gray-200 dark:border-gray-600 shadow-sm flex flex-col justify-between';
                         
-                        // Determinar el tipo de archivo para mostrar la vista previa adecuada
                         const extension = archivo.nombre_original.split('.').pop().toLowerCase();
                         let contenido = '';
                         
                         if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(extension)) {
-                            // Es una imagen
                             contenido = `
                                 <img src="/storage/${archivo.archivo_id}" alt="${archivo.nombre_original}" 
                                      class="archivo-imagen" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
-                                <div class="archivo-icono" style="display: none;">
+                                <div class="archivo-icono text-blue-500" style="display: none;">
                                     <i class="fas fa-file-image"></i>
                                 </div>
                             `;
                         } else if (extension === 'pdf') {
-                            // Es un PDF
                             contenido = `
-                                <div class="archivo-icono">
+                                <div class="archivo-icono text-red-500">
                                     <i class="fas fa-file-pdf"></i>
                                 </div>
                             `;
                         } else if (['xls', 'xlsx'].includes(extension)) {
-                            // Es un Excel
                             contenido = `
-                                <div class="archivo-icono">
+                                <div class="archivo-icono text-emerald-500">
                                     <i class="fas fa-file-excel"></i>
                                 </div>
                             `;
-                        } else {
-                            // Otro tipo de archivo
+                        } else if (['doc', 'docx'].includes(extension)) {
                             contenido = `
-                                <div class="archivo-icono">
-                                    <i class="fas fa-file"></i>
+                                <div class="archivo-icono text-blue-600">
+                                    <i class="fas fa-file-word"></i>
+                                </div>
+                            `;
+                        } else {
+                            contenido = `
+                                <div class="archivo-icono text-gray-500 dark:text-gray-400">
+                                    <i class="fas fa-file-alt"></i>
                                 </div>
                             `;
                         }
                         
                         contenido += `
-                            <div class="archivo-nombre">${archivo.nombre_original}</div>
-                            <div class="archivo-acciones">
+                            <div class="archivo-nombre text-gray-800 dark:text-gray-200 font-medium mb-1.5" title="${archivo.nombre_original}">
+                                ${archivo.nombre_original}
+                            </div>
+                            <div class="mb-3 px-2 py-1 bg-blue-50/80 dark:bg-blue-950/40 rounded-lg border border-blue-100 dark:border-blue-900/50 text-[11px] text-gray-600 dark:text-gray-300 flex items-center justify-center gap-1.5">
+                                <i class="fas fa-calendar-day text-blue-500"></i>
+                                <span>Fecha doc: <strong class="text-gray-800 dark:text-gray-100">${archivo.fecha_documento_formateada ? archivo.fecha_documento_formateada : 'No especificada'}</strong></span>
+                            </div>
+                            <div class="archivo-acciones mt-auto">
                                 <a href="/registro/archivo/${archivo.id}/descargar" 
-                                   class="bg-blue-500 text-white px-2 py-1 rounded text-sm hover:bg-blue-600">
-                                    Descargar
+                                   class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fas fa-download"></i> Descargar
                                 </a>
                                 <button onclick="verArchivo('/storage/${archivo.archivo_id}', '${archivo.nombre_original}')" 
-                                        class="bg-green-500 text-white px-2 py-1 rounded text-sm hover:bg-green-600 ml-1">
-                                    Ver
+                                        class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fas fa-external-link-alt"></i> Ver
                                 </button>
                             </div>
                         `;
@@ -632,7 +641,6 @@
                     });
                 }
                 
-                // Mostrar el modal
                 modal.style.display = "block";
             })
             .catch(error => {
@@ -647,91 +655,192 @@
             });
     }
 
-    // Función para ver archivos en una nueva pestaña
     function verArchivo(ruta, nombre) {
         window.open(ruta, '_blank');
     }
 
+    // Eliminación asíncrona con confirmación SweetAlert2
     document.addEventListener("DOMContentLoaded", function() {
-    // Manejar el evento de envío del formulario de eliminación
-    // Reemplaza el script de eliminación existente por este
-document.querySelectorAll('.delete-form').forEach(form => {
-    form.addEventListener('submit', function(e) {
-        e.preventDefault(); // Previene el envío normal del formulario
+        document.querySelectorAll('.delete-form').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
 
-        Swal.fire({
-            title: '¿Estás seguro?',
-            text: "¡El registro y sus archivos serán eliminados permanentemente!",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Sí, ¡eliminar!',
-            cancelButtonText: 'Cancelar',
-            reverseButtons: true
-        }).then((result) => {
-            if (result.isConfirmed) {
-                // Muestra el spinner de carga
-                document.getElementById('loading').style.display = 'flex';
-                
-                // Crea un objeto FormData a partir del formulario
-                const formData = new FormData(form);
+                Swal.fire({
+                    title: '¿Estás seguro?',
+                    text: "¡El registro y sus archivos serán eliminados permanentemente!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Sí, ¡eliminar!',
+                    cancelButtonText: 'Cancelar',
+                    reverseButtons: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        document.getElementById('loading').style.display = 'flex';
+                        const formData = new FormData(form);
 
-                fetch(form.action, {
-                    method: 'POST', // Siempre es POST para el navegador, el _method lo maneja Laravel
-                    headers: {
-                        // No se necesita 'Content-Type', el navegador lo establece con FormData
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Accept': 'application/json' // Importante: Le decimos a Laravel que esperamos una respuesta JSON
-                    },
-                    body: formData // Enviamos los datos del formulario (incluye _method y _token)
-                })
-                .then(response => {
-                    // Oculta el spinner de carga
-                    document.getElementById('loading').style.display = 'none';
-                    if (!response.ok) {
-                        // Si hay un error, lo lanzamos para que lo capture el .catch()
-                        return response.json().then(err => { throw new Error(err.message) });
+                        fetch(form.action, {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                'Accept': 'application/json'
+                            },
+                            body: formData
+                        })
+                        .then(response => {
+                            document.getElementById('loading').style.display = 'none';
+                            if (!response.ok) {
+                                return response.json().then(err => { throw new Error(err.message) });
+                            }
+                            return response.json();
+                        })
+                        .then(data => {
+                            Swal.fire({
+                                icon: 'success',
+                                title: '¡Eliminado!',
+                                text: data.message,
+                                showConfirmButton: false,
+                                timer: 1500
+                            });
+                            form.closest('tr').remove();
+                        })
+                        .catch(error => {
+                            document.getElementById('loading').style.display = 'none';
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: error.message || 'Hubo un problema al eliminar el registro.'
+                            });
+                        });
                     }
-                    return response.json();
-                })
-                .then(data => {
-                    // Si todo va bien, mostramos la alerta de éxito
-                    Swal.fire({
-                        icon: 'success',
-                        title: '¡Eliminado!',
-                        text: data.message,
-                        showConfirmButton: false,
-                        timer: 1500
-                    });
-
-                    // CAMBIO CLAVE: Eliminamos la fila de la tabla sin recargar la página
-                    form.closest('tr').remove();
-                })
-                .catch(error => {
-                    // Oculta el spinner de carga si hubo un error
-                    document.getElementById('loading').style.display = 'none';
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error',
-                        text: error.message || 'Hubo un problema al eliminar el registro.'
-                    });
                 });
-            }
+            });
         });
-    });
-});
 
-    @if(session('error'))
-    Swal.fire({
-        icon: 'error',
-        title: '{{ session('error') }}',
-        showConfirmButton: false,
-        timer: 3000
-    }).then(() => {
-        {{ session()->forget('error') }}
+        @if(session('error'))
+        Swal.fire({
+            icon: 'error',
+            title: '{{ session('error') }}',
+            showConfirmButton: false,
+            timer: 3000
+        }).then(() => {
+            {{ session()->forget('error') }}
+        });
+        @endif
+
+        @if(session('success'))
+        Swal.fire({
+            icon: 'success',
+            title: '{{ session('success') }}',
+            showConfirmButton: false,
+            timer: 3000
+        });
+        @endif
+
+        // Tooltip Flotante Inteligente con detección de bordes y auto-flip (arriba / abajo)
+        const tooltipEl = document.getElementById('dynamic-desc-tooltip');
+        const tooltipContent = document.getElementById('dynamic-desc-tooltip-content');
+        const tooltipReg = document.getElementById('dynamic-desc-tooltip-reg');
+        const tooltipArrow = document.getElementById('dynamic-desc-tooltip-arrow');
+        let tooltipHideTimeout = null;
+
+        if (tooltipEl && tooltipContent && tooltipArrow) {
+            document.querySelectorAll('.desc-cell-trigger').forEach(trigger => {
+                trigger.addEventListener('mouseenter', function() {
+                    clearTimeout(tooltipHideTimeout);
+                    const fullDesc = this.getAttribute('data-desc');
+                    const regNumber = this.getAttribute('data-reg');
+                    if (!fullDesc) return;
+
+                    tooltipContent.textContent = fullDesc;
+                    if (tooltipReg) {
+                        tooltipReg.textContent = regNumber ? `N° ${regNumber}` : '';
+                    }
+
+                    // Mostrar como bloque invisible para calcular su tamaño real
+                    tooltipEl.classList.remove('hidden');
+                    tooltipEl.style.opacity = '0';
+                    tooltipEl.style.display = 'block';
+
+                    const triggerRect = this.getBoundingClientRect();
+                    const tooltipRect = tooltipEl.getBoundingClientRect();
+
+                    // Detectar si cabe arriba o si debe mostrarse abajo (ej. primera fila)
+                    const spaceAbove = triggerRect.top;
+                    const requiredSpace = tooltipRect.height + 16;
+                    const placeBelow = spaceAbove < requiredSpace;
+
+                    let top, left;
+
+                    if (placeBelow) {
+                        // Posicionar abajo (apuntando hacia arriba)
+                        top = triggerRect.bottom + 10;
+                        tooltipArrow.style.top = '-5px';
+                        tooltipArrow.style.bottom = 'auto';
+                        tooltipArrow.style.borderTop = '1px solid #4b5563';
+                        tooltipArrow.style.borderLeft = '1px solid #4b5563';
+                        tooltipArrow.style.borderBottom = 'none';
+                        tooltipArrow.style.borderRight = 'none';
+                    } else {
+                        // Posicionar arriba (apuntando hacia abajo)
+                        top = triggerRect.top - tooltipRect.height - 10;
+                        tooltipArrow.style.top = 'auto';
+                        tooltipArrow.style.bottom = '-5px';
+                        tooltipArrow.style.borderBottom = '1px solid #4b5563';
+                        tooltipArrow.style.borderRight = '1px solid #4b5563';
+                        tooltipArrow.style.borderTop = 'none';
+                        tooltipArrow.style.borderLeft = 'none';
+                    }
+
+                    // Centrar horizontalmente respecto al elemento
+                    const triggerCenter = triggerRect.left + (triggerRect.width / 2);
+                    left = triggerCenter - (tooltipRect.width / 2);
+
+                    // Restringir a los márgenes visibles de la pantalla
+                    const margin = 14;
+                    const maxLeft = window.innerWidth - tooltipRect.width - margin;
+                    left = Math.max(margin, Math.min(left, maxLeft));
+
+                    // Ajustar posición de la flecha respecto al centro del elemento
+                    const arrowLeft = triggerCenter - left;
+                    const clampedArrowLeft = Math.max(16, Math.min(arrowLeft, tooltipRect.width - 16));
+                    tooltipArrow.style.left = `${clampedArrowLeft}px`;
+                    tooltipArrow.style.transform = 'translateX(-50%) rotate(45deg)';
+
+                    tooltipEl.style.top = `${top}px`;
+                    tooltipEl.style.left = `${left}px`;
+                    tooltipEl.style.opacity = '1';
+                });
+
+                trigger.addEventListener('mouseleave', function() {
+                    tooltipEl.style.opacity = '0';
+                    tooltipHideTimeout = setTimeout(() => {
+                        if (tooltipEl.style.opacity === '0') {
+                            tooltipEl.classList.add('hidden');
+                            tooltipEl.style.display = 'none';
+                        }
+                    }, 120);
+                });
+            });
+
+            // Ocultar suavemente al hacer scroll
+            window.addEventListener('scroll', () => {
+                if (!tooltipEl.classList.contains('hidden')) {
+                    tooltipEl.style.opacity = '0';
+                    tooltipEl.classList.add('hidden');
+                }
+            }, { passive: true });
+
+            document.querySelectorAll('.overflow-x-auto').forEach(container => {
+                container.addEventListener('scroll', () => {
+                    if (!tooltipEl.classList.contains('hidden')) {
+                        tooltipEl.style.opacity = '0';
+                        tooltipEl.classList.add('hidden');
+                    }
+                }, { passive: true });
+            });
+        }
     });
-    @endif
-});
 </script>
 @endsection

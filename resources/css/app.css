@@ -9,7 +9,204 @@ html, body {
     flex-direction: column;
 }
 
+/* Transiciones suaves de tema */
+body {
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
 /* Hacer que el footer esté siempre en la parte inferior */
 footer {
     margin-top: auto;
+}
+
+/* Input de tipo fecha en modo oscuro */
+.dark input[type="date"] {
+    color-scheme: dark;
+}
+
+/* 2 líneas visibles con puntos suspensivos */
+.line-clamp-2-custom {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-height: 2.85em;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+/* ==============================================================
+   FILTROS DE BÚSQUEDA - GRID ROBUSTO DE 12 COLUMNAS
+   ============================================================== */
+.filtros-grid {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    column-gap: 1.25rem !important; /* 20px de separación horizontal */
+    row-gap: 1.25rem !important;    /* 20px de separación vertical */
+    width: 100% !important;
+}
+
+/* Fila 1: Datos Principales (12 columnas) */
+.filtro-item-registro {
+    grid-column: span 3 / span 3 !important; /* 25% */
+}
+
+.filtro-item-descripcion {
+    grid-column: span 6 / span 6 !important; /* 50% - Espaciosa y legible */
+}
+
+.filtro-item-oficina {
+    grid-column: span 3 / span 3 !important; /* 25% */
+}
+
+/* Fila 2: Clasificación y Fecha de Creación del Documento (12 columnas: 4 + 4 + 4) */
+.filtro-item-tipo {
+    grid-column: span 4 / span 4 !important; /* 33.3% */
+}
+
+.filtro-item-doc-desde {
+    grid-column: span 4 / span 4 !important; /* 33.3% */
+}
+
+.filtro-item-doc-hasta {
+    grid-column: span 4 / span 4 !important; /* 33.3% */
+}
+
+/* Fila 3: Fecha de Registro en Sistema y Acciones (12 columnas: 4 + 4 + 4) */
+.filtro-item-reg-desde,
+.filtro-item-desde {
+    grid-column: span 4 / span 4 !important; /* 33.3% */
+}
+
+.filtro-item-reg-hasta,
+.filtro-item-hasta {
+    grid-column: span 4 / span 4 !important; /* 33.3% */
+}
+
+.filtro-item-acciones {
+    grid-column: span 4 / span 4 !important; /* 33.3% */
+    display: flex !important;
+    align-items: flex-end !important;
+    gap: 0.75rem !important;
+}
+
+@media (max-width: 768px) {
+    .filtros-grid {
+        grid-template-columns: 1fr !important;
+        row-gap: 1rem !important;
+    }
+    .filtro-item-registro,
+    .filtro-item-descripcion,
+    .filtro-item-oficina,
+    .filtro-item-tipo,
+    .filtro-item-doc-desde,
+    .filtro-item-doc-hasta,
+    .filtro-item-reg-desde,
+    .filtro-item-reg-hasta,
+    .filtro-item-desde,
+    .filtro-item-hasta,
+    .filtro-item-acciones {
+        grid-column: span 1 / span 1 !important;
+    }
+}
+
+
+/* Select2 Base Enhancements */
+.select2-container .select2-selection--single {
+    height: 42px !important;
+    padding: 0.45rem 0.75rem !important;
+    font-size: 0.875rem !important;
+    border-radius: 0.75rem !important;
+    border: 1px solid #d1d5db !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    font-size: 0.875rem !important;
+    line-height: 38px !important;
+    padding-left: 0 !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 40px !important;
+    right: 8px !important;
+}
+
+/* Select2 Dark Mode */
+.dark .select2-container--default .select2-selection--single {
+    background-color: #374151 !important;
+    border-color: #4b5563 !important;
+    color: #f9fafb !important;
+}
+
+.dark .select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: #f3f4f6 !important;
+}
+
+.dark .select2-container--default .select2-selection--single .select2-selection__arrow b {
+    border-color: #9ca3af transparent transparent transparent !important;
+}
+
+.dark .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
+    border-color: transparent transparent #9ca3af transparent !important;
+}
+
+.dark .select2-dropdown {
+    background-color: #1f2937 !important;
+    border-color: #4b5563 !important;
+    color: #f3f4f6 !important;
+}
+
+.dark .select2-container--default .select2-search--dropdown .select2-search__field {
+    background-color: #374151 !important;
+    border-color: #4b5563 !important;
+    color: #f3f4f6 !important;
+}
+
+.dark .select2-container--default .select2-results__option {
+    color: #e5e7eb !important;
+    background-color: #1f2937 !important;
+}
+
+.dark .select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+}
+
+.dark .select2-container--default .select2-results__option[aria-selected="true"] {
+    background-color: #1e3a8a !important;
+    color: #ffffff !important;
+}
+
+/* SweetAlert2 Dark Mode */
+.dark .swal2-popup {
+    background-color: #1f2937 !important;
+    color: #f3f4f6 !important;
+    border: 1px solid #374151 !important;
+}
+
+.dark .swal2-title {
+    color: #f9fafb !important;
+}
+
+.dark .swal2-html-container {
+    color: #d1d5db !important;
+}
+
+/* Scrollbar sutil en modo oscuro */
+.dark ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+.dark ::-webkit-scrollbar-track {
+    background: #1f2937;
+}
+.dark ::-webkit-scrollbar-thumb {
+    background: #4b5563;
+    border-radius: 4px;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+    background: #6b7280;
 }

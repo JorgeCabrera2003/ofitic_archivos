@@ -40,13 +40,26 @@ class RegistroController extends Controller
             $query->where('oficina', $request->oficina);
         }
 
-        // Filtros por fecha
+        // Filtros por fecha de creación del registro en el sistema
         if ($request->filled('fecha_desde')) {
             $query->whereDate('created_at', '>=', $request->fecha_desde);
         }
 
         if ($request->filled('fecha_hasta')) {
             $query->whereDate('created_at', '<=', $request->fecha_hasta);
+        }
+
+        // Filtros por fecha propia de los documentos individuales
+        if ($request->filled('fecha_doc_desde')) {
+            $query->whereHas('archivos', function ($q) use ($request) {
+                $q->whereDate('fecha_documento', '>=', $request->fecha_doc_desde);
+            });
+        }
+
+        if ($request->filled('fecha_doc_hasta')) {
+            $query->whereHas('archivos', function ($q) use ($request) {
+                $q->whereDate('fecha_documento', '<=', $request->fecha_doc_hasta);
+            });
         }
 
         $registros = $query->paginate(10)->withQueryString();
@@ -62,7 +75,9 @@ class RegistroController extends Controller
 
         return response()->json([
             'archivos' => $registro->archivos,
-            'observacion' => $registro->observacion // Agregar esta línea
+            'observacion' => $registro->observacion,
+            'nro_registro' => $registro->nro_registro,
+            'fecha_creacion_registro' => $registro->created_at ? $registro->created_at->format('d/m/Y H:i') : 'N/A'
         ]);
     }
 
@@ -125,14 +140,18 @@ class RegistroController extends Controller
 
         // Procesar archivos si existen
         if ($request->hasFile('archivos')) {
-            foreach ($request->file('archivos') as $archivo) {
+            $fechasArchivos = $request->input('fechas_archivos', []);
+
+            foreach ($request->file('archivos') as $index => $archivo) {
                 $nombreOriginal = $archivo->getClientOriginalName();
                 $ruta = $archivo->store('ArchivosRegistro', 'public');
+                $fechaDoc = !empty($fechasArchivos[$index]) ? $fechasArchivos[$index] : now()->toDateString();
 
                 ArchivosRegistro::create([
                     'registro_id' => $registro->id,
-                    'archivo_id' => $ruta, // Guardamos la ruta del archivo
+                    'archivo_id' => $ruta,
                     'nombre_original' => $nombreOriginal,
+                    'fecha_documento' => $fechaDoc,
                     'estado' => 'activo'
                 ]);
             }
@@ -195,6 +214,15 @@ class RegistroController extends Controller
             'tipo' => $request->tipo,
         ]);
 
+        // Actualizar fechas de archivos existentes
+        if ($request->has('fechas_existentes')) {
+            foreach ($request->fechas_existentes as $archivoId => $fecha) {
+                if (!empty($fecha)) {
+                    ArchivosRegistro::where('id', $archivoId)->update(['fecha_documento' => $fecha]);
+                }
+            }
+        }
+
         // Eliminar archivos marcados para eliminación
         if ($request->has('archivos_eliminados')) {
             foreach ($request->archivos_eliminados as $archivoId) {
@@ -214,14 +242,18 @@ class RegistroController extends Controller
 
         // Agregar nuevos archivos
         if ($request->hasFile('archivos')) {
-            foreach ($request->file('archivos') as $archivo) {
+            $fechasArchivos = $request->input('fechas_archivos', []);
+
+            foreach ($request->file('archivos') as $index => $archivo) {
                 $nombreOriginal = $archivo->getClientOriginalName();
                 $ruta = $archivo->store('ArchivosRegistro', 'public');
+                $fechaDoc = !empty($fechasArchivos[$index]) ? $fechasArchivos[$index] : now()->toDateString();
 
                 ArchivosRegistro::create([
                     'registro_id' => $registro->id,
                     'archivo_id' => $ruta,
                     'nombre_original' => $nombreOriginal,
+                    'fecha_documento' => $fechaDoc,
                     'estado' => 'activo'
                 ]);
             }
