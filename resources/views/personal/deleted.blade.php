@@ -46,23 +46,26 @@
                     </form>
                 </div>
 
-                <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                <!-- CONTENEDOR DE DATOS: RESPONSIVE DUAL (TABLA EN DESKTOP / TARJETAS EN MÓVIL) -->
+                
+                <!-- 1. VISTA TABULAR PARA TABLET Y ESCRITORIO (md en adelante) -->
+                <div class="hidden md:block overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
-                        <thead class="bg-gray-100 dark:bg-gray-700/80 text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                        <thead class="bg-gray-100/95 dark:bg-gray-700/95 backdrop-blur-sm sticky top-0 z-10 text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
                             <tr>
-                                <th scope="col" class="px-4 py-3 text-center">Foto</th>
-                                <th scope="col" class="px-4 py-3 text-left">Usuario</th>
-                                <th scope="col" class="px-4 py-3 text-left">Cédula</th>
-                                <th scope="col" class="px-4 py-3 text-left">Nombre</th>
-                                <th scope="col" class="px-4 py-3 text-left">Apellido</th>
-                                <th scope="col" class="px-4 py-3 text-left">Teléfono</th>
-                                <th scope="col" class="px-4 py-3 text-left">Género</th>
-                                <th scope="col" class="px-4 py-3 text-center">Acciones</th>
+                                <th scope="col" class="px-4 py-3.5 text-center w-16">Foto</th>
+                                <th scope="col" class="px-4 py-3.5 text-left">Usuario</th>
+                                <th scope="col" class="px-4 py-3.5 text-left">Cédula</th>
+                                <th scope="col" class="px-4 py-3.5 text-left">Nombre</th>
+                                <th scope="col" class="px-4 py-3.5 text-left">Apellido</th>
+                                <th scope="col" class="px-4 py-3.5 text-left">Teléfono</th>
+                                <th scope="col" class="px-4 py-3.5 text-left">Género</th>
+                                <th scope="col" class="px-4 py-3.5 text-center w-28">Acciones</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800 text-sm">
                             @forelse($deletedPersonals as $personal)
-                            <tr class="hover:bg-blue-50/40 dark:hover:bg-gray-700/50 transition-colors">
+                            <tr class="hover:bg-red-50/30 dark:hover:bg-gray-700/50 transition-colors">
                                 <td class="px-4 py-2.5 text-center">
                                     <div class="flex justify-center">
                                         <img src="{{ $personal->photo ?  asset('storage/' . $personal->photo) : asset('storage/photos/default.png') }}"
@@ -70,19 +73,19 @@
                                              alt="Foto" class="w-9 h-9 rounded-full object-cover border border-gray-200 dark:border-gray-600 shadow-sm opacity-75">
                                     </div>
                                 </td>
-                                <td class="px-4 py-2.5 font-medium text-gray-900 dark:text-gray-100">{{ $personal->username }}</td>
-                                <td class="px-4 py-2.5 text-gray-700 dark:text-gray-300">{{ $personal->cedula }}</td>
-                                <td class="px-4 py-2.5 text-gray-800 dark:text-gray-200">{{ $personal->nombre }}</td>
+                                <td class="px-4 py-2.5 font-medium text-gray-900 dark:text-gray-100 font-mono text-xs">{{ $personal->username }}</td>
+                                <td class="px-4 py-2.5 text-gray-700 dark:text-gray-300 font-mono text-xs">{{ $personal->cedula }}</td>
+                                <td class="px-4 py-2.5 text-gray-800 dark:text-gray-200 font-medium">{{ $personal->nombre }}</td>
                                 <td class="px-4 py-2.5 text-gray-800 dark:text-gray-200">{{ $personal->apellido }}</td>
-                                <td class="px-4 py-2.5 text-gray-600 dark:text-gray-400">{{ $personal->telefono ?? 'N/A' }}</td>
-                                <td class="px-4 py-2.5 text-gray-600 dark:text-gray-400">{{ $personal->gender ?? 'N/A' }}</td>
+                                <td class="px-4 py-2.5 text-gray-600 dark:text-gray-400 font-mono text-xs">{{ $personal->telefono ?? 'N/A' }}</td>
+                                <td class="px-4 py-2.5 text-gray-600 dark:text-gray-400 text-xs">{{ $personal->gender ?? 'N/A' }}</td>
                                 <td class="px-4 py-2.5 whitespace-nowrap text-center">
                                     <form action="{{ route('personal.restore', $personal->id) }}" method="POST"
                                           class="delete-form inline">
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit"
-                                                class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium shadow-sm transition inline-flex items-center gap-1.5"
+                                                class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5 btn-tactile"
                                                 title="Restaurar personal">
                                             <i class="fas fa-trash-restore text-xs"></i> Restaurar
                                         </button>
@@ -91,10 +94,10 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="8" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                                <td colspan="8" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
                                     <div class="flex flex-col items-center justify-center gap-2">
-                                        <i class="fas fa-check-circle text-3xl text-emerald-500"></i>
-                                        <p class="font-medium">No hay registros de personal eliminados</p>
+                                        <i class="fas fa-check-circle text-4xl text-emerald-500/80 mb-1"></i>
+                                        <p class="font-medium text-sm">No hay registros de personal en la papelera.</p>
                                     </div>
                                 </td>
                             </tr>
@@ -103,7 +106,54 @@
                     </table>
                 </div>
 
-                <div class="mt-4">
+                <!-- 2. VISTA EN TARJETAS ADAPTATIVAS PARA SMARTPHONES (md:hidden) -->
+                <div class="md:hidden space-y-3">
+                    @forelse($deletedPersonals as $personal)
+                    <div class="bg-white dark:bg-gray-800/90 rounded-2xl p-4 border border-gray-200/90 dark:border-gray-700/80 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-gray-100 dark:border-gray-700/60">
+                            <div class="flex items-center gap-3">
+                                <img src="{{ $personal->photo ? asset('storage/' . $personal->photo) : asset('storage/photos/default.png') }}"
+                                     onerror="this.onerror=null; this.src='{{ asset('storage/photos/default.png') }}';"
+                                     alt="Foto" class="w-10 h-10 rounded-full object-cover border border-gray-200 dark:border-gray-600 shadow-sm opacity-75">
+                                <div>
+                                    <h3 class="font-bold text-gray-900 dark:text-gray-100 text-sm leading-tight">
+                                        {{ $personal->nombre }} {{ $personal->apellido }}
+                                    </h3>
+                                    <span class="text-xs text-gray-500 dark:text-gray-400 font-mono">
+                                        {{ '@' . $personal->username }}
+                                    </span>
+                                </div>
+                            </div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-red-50 dark:bg-red-900/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800">
+                                C.I: {{ $personal->cedula }}
+                            </span>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1 text-xs">
+                            <span class="text-gray-600 dark:text-gray-300 flex items-center gap-1.5 font-mono">
+                                <i class="fas fa-phone-alt text-gray-400"></i>
+                                {{ $personal->telefono ?? 'Sin teléfono' }}
+                            </span>
+
+                            <form action="{{ route('personal.restore', $personal->id) }}" method="POST" class="delete-form inline">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit"
+                                        class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5 btn-tactile">
+                                    <i class="fas fa-trash-restore text-xs"></i> Restaurar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    @empty
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 border border-gray-200 dark:border-gray-700 text-center text-gray-500 dark:text-gray-400">
+                        <i class="fas fa-check-circle text-4xl text-emerald-500/80 mb-2"></i>
+                        <p class="font-medium text-sm">No hay registros de personal en la papelera.</p>
+                    </div>
+                    @endforelse
+                </div>
+
+                <div class="mt-6">
                     {{ $deletedPersonals->links() }}
                 </div>
 

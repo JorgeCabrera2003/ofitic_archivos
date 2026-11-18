@@ -37,11 +37,27 @@
                         Gestión de Oficinas
                     </h1>
 
-                    @if(request()->filled('nombre'))
-                        <button onclick="limpiarFiltros()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:underline">
-                            <i class="fas fa-times-circle"></i> Quitar filtros
-                        </button>
-                    @endif
+                    <div class="flex items-center gap-2">
+                        @if(request()->anyFilled(['nombre', 'fecha_desde', 'fecha_hasta']))
+                            <button onclick="limpiarFiltros()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:underline mr-1">
+                                <i class="fas fa-times-circle"></i> Quitar filtros
+                            </button>
+                        @endif
+
+                        @if (auth()->user()->hasAnyRole(['admin', 'editor']))
+                            <a href="{{ route('jobs.deleted') }}" 
+                               class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-600 transition shadow-sm btn-tactile"
+                               title="Ver Oficinas Eliminadas">
+                                <i class="fas fa-trash-alt text-red-500"></i>
+                                <span>Papelera</span>
+                            </a>
+                            <a href="{{ route('jobs.create') }}" 
+                               class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 rounded-xl transition shadow-sm hover:shadow btn-tactile">
+                                <i class="fas fa-plus"></i>
+                                <span>Nueva Oficina</span>
+                            </a>
+                        @endif
+                    </div>
                 </div>
 
                 <!-- SECCIÓN DE FILTROS REDISEÑADA -->
@@ -143,27 +159,35 @@
                 </div>
                 @endif
 
-                <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                <!-- 1. VISTA TABULAR PARA TABLET Y ESCRITORIO (sm en adelante) -->
+                <div class="hidden sm:block overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
-                        <thead class="bg-gray-100 dark:bg-gray-700/80 text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                        <thead class="bg-gray-100/95 dark:bg-gray-700/95 backdrop-blur-sm sticky top-0 z-10 text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
                             <tr>
-                                <th scope="col" class="px-4 py-3 text-center">ID</th>
-                                <th scope="col" class="px-4 py-3 text-left">Nombre</th>
-                                <th scope="col" class="px-4 py-3 text-center">Fecha Creación</th>
-                                <th scope="col" class="px-4 py-3 text-center">Acciones</th>
+                                <th scope="col" class="px-4 py-3.5 text-center w-20">ID</th>
+                                <th scope="col" class="px-4 py-3.5 text-left">Nombre de la Oficina</th>
+                                <th scope="col" class="px-4 py-3.5 text-center w-40">Fecha Creación</th>
+                                <th scope="col" class="px-4 py-3.5 text-center w-32">Acciones</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800 text-center text-sm">
                             @forelse($jobs as $job)
                             <tr class="hover:bg-blue-50/40 dark:hover:bg-gray-700/50 transition-colors">
-                                <td class="px-4 py-3 font-semibold text-gray-900 dark:text-gray-100">{{ $job->id }}</td>
-                                <td class="px-4 py-3 text-left font-medium text-gray-800 dark:text-gray-200">{{ $job->nombre }}</td>
-                                <td class="px-4 py-3 text-gray-600 dark:text-gray-300">{{ $job->created_at ? $job->created_at->format('d/m/Y') : 'N/A' }}</td>
+                                <td class="px-4 py-3 text-center">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600">
+                                        #{{ $job->id }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3 text-left font-medium text-gray-800 dark:text-gray-200 flex items-center gap-2">
+                                    <i class="fas fa-building text-blue-500 text-xs flex-shrink-0"></i>
+                                    <span>{{ $job->nombre }}</span>
+                                </td>
+                                <td class="px-4 py-3 text-gray-600 dark:text-gray-300 font-mono text-xs">{{ $job->created_at ? $job->created_at->format('d/m/Y') : 'N/A' }}</td>
                                 <td class="px-4 py-3 whitespace-nowrap">
-                                    <div class="flex justify-center items-center gap-1.5">
+                                    <div class="flex justify-center items-center gap-2">
                                         <!-- Botón de editar -->
                                         <a href="{{ route('jobs.edit', $job->id) }}"
-                                            class="bg-blue-600 hover:bg-blue-700 text-white w-7 h-7 rounded-lg flex items-center justify-center transition shadow-sm"
+                                            class="bg-blue-600 hover:bg-blue-700 text-white w-8 h-8 rounded-xl flex items-center justify-center transition shadow-sm btn-tactile"
                                             title="Editar oficina">
                                             <i class="fas fa-edit text-xs"></i>
                                         </a>
@@ -174,7 +198,7 @@
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit"
-                                                    class="bg-red-600 hover:bg-red-700 text-white w-7 h-7 rounded-lg flex items-center justify-center transition shadow-sm"
+                                                    class="bg-red-600 hover:bg-red-700 text-white w-8 h-8 rounded-xl flex items-center justify-center transition shadow-sm btn-tactile"
                                                     title="Eliminar oficina">
                                                 <i class="fas fa-trash text-xs"></i>
                                             </button>
@@ -184,13 +208,66 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="4" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
-                                    No se encontraron oficinas registradas.
+                                <td colspan="4" class="px-4 py-12 text-center text-gray-500 dark:text-gray-400">
+                                    <div class="flex flex-col items-center justify-center gap-2">
+                                        <i class="fas fa-building text-4xl text-gray-300 dark:text-gray-600 mb-1"></i>
+                                        <span class="font-medium text-sm">No se encontraron oficinas registradas.</span>
+                                    </div>
                                 </td>
                             </tr>
                             @endforelse
                         </tbody>
                     </table>
+                </div>
+
+                <!-- 2. VISTA EN TARJETAS ADAPTATIVAS PARA SMARTPHONES (sm:hidden) -->
+                <div class="sm:hidden space-y-3">
+                    @forelse($jobs as $job)
+                    <div class="bg-white dark:bg-gray-800/90 rounded-2xl p-4 border border-gray-200/90 dark:border-gray-700/80 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-2 pb-2 border-b border-gray-100 dark:border-gray-700/60">
+                            <div class="flex items-center gap-2">
+                                <span class="p-1.5 rounded-lg bg-blue-100 dark:bg-blue-900/60 text-blue-600 dark:text-blue-400 text-xs">
+                                    <i class="fas fa-building"></i>
+                                </span>
+                                <span class="font-bold text-gray-900 dark:text-gray-100 text-sm">
+                                    {{ $job->nombre }}
+                                </span>
+                            </div>
+                            <span class="font-mono text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-600 flex-shrink-0">
+                                #{{ $job->id }}
+                            </span>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1 text-xs">
+                            <span class="text-gray-500 dark:text-gray-400 flex items-center gap-1 font-mono">
+                                <i class="fas fa-calendar-alt text-gray-400"></i>
+                                {{ $job->created_at ? $job->created_at->format('d/m/Y') : 'N/A' }}
+                            </span>
+
+                            <div class="flex items-center gap-2">
+                                <a href="{{ route('jobs.edit', $job->id) }}"
+                                   class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white w-8 h-8 rounded-xl flex items-center justify-center transition shadow-sm btn-tactile"
+                                   title="Editar oficina">
+                                    <i class="fas fa-edit text-xs"></i>
+                                </a>
+                                <form action="{{ route('jobs.destroy', $job->id) }}" method="POST" class="delete-form inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit"
+                                            class="bg-red-600 hover:bg-red-700 active:scale-95 text-white w-8 h-8 rounded-xl flex items-center justify-center transition shadow-sm btn-tactile"
+                                            title="Eliminar oficina">
+                                        <i class="fas fa-trash text-xs"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    @empty
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 border border-gray-200 dark:border-gray-700 text-center text-gray-500 dark:text-gray-400">
+                        <i class="fas fa-building text-4xl text-gray-300 dark:text-gray-600 mb-2"></i>
+                        <p class="font-medium text-sm">No se encontraron oficinas registradas.</p>
+                    </div>
+                    @endforelse
                 </div>
 
                 <div class="mt-6">
@@ -201,18 +278,18 @@
         </div>
     </div>
 
-    <!-- Botón flotante para crear nueva oficina -->
+    <!-- Botón flotante para crear nueva oficina (visible en móviles) -->
     <a href="{{ route('jobs.create') }}"
-        class="fixed bottom-6 right-6 z-40 bg-blue-600 text-white rounded-full w-14 h-14 flex items-center justify-center shadow-2xl hover:bg-blue-500 hover:scale-105 transition-all focus:outline-none focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800"
+        class="fixed bottom-6 right-6 fab-btn z-40 bg-blue-600 text-white rounded-full w-12 h-12 flex items-center justify-center shadow-2xl hover:bg-blue-500 hover:scale-105 active:scale-95 transition-all focus:outline-none focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 btn-tactile sm:hidden"
         title="Crear Nueva Oficina">
-        <i class="fas fa-plus text-xl"></i>
+        <i class="fas fa-plus text-lg"></i>
     </a>
 
-    <!-- Enlace a oficinas eliminadas -->
+    <!-- Enlace a oficinas eliminadas (visible en móviles) -->
     <a href="{{ route('jobs.deleted') }}"
-        class="fixed bottom-6 left-6 z-40 bg-gray-600 text-white rounded-full w-14 h-14 flex items-center justify-center shadow-2xl hover:bg-gray-500 hover:scale-105 transition-all focus:outline-none focus:ring-4 focus:ring-gray-300"
+        class="fixed bottom-6 left-6 fab-btn z-40 bg-gray-600 hover:bg-gray-500 text-white rounded-full w-12 h-12 flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-all focus:outline-none focus:ring-4 focus:ring-gray-300 btn-tactile sm:hidden"
         title="Ver Oficinas Eliminadas">
-        <i class="fas fa-trash-restore text-xl"></i>
+        <i class="fas fa-trash-restore text-lg"></i>
     </a>
 </div>
 

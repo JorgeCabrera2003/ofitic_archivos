@@ -12,11 +12,24 @@
                         Lista de Personal
                     </h1>
 
-                    @if(request()->filled('search'))
-                        <a href="{{ route('personal.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:underline">
-                            <i class="fas fa-times-circle"></i> Quitar filtros
+                    <div class="flex items-center gap-2">
+                        @if(request()->filled('search'))
+                            <a href="{{ route('personal.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:underline mr-1">
+                                <i class="fas fa-times-circle"></i> Quitar filtros
+                            </a>
+                        @endif
+                        <a href="{{ route('personal.deleted') }}" 
+                           class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-600 transition shadow-sm btn-tactile"
+                           title="Ver Personal Inactivo">
+                            <i class="fas fa-trash-alt text-red-500"></i>
+                            <span>Papelera</span>
                         </a>
-                    @endif
+                        <a href="{{ route('personal.create') }}" 
+                           class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 rounded-xl transition shadow-sm hover:shadow btn-tactile">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Nuevo Personal</span>
+                        </a>
+                    </div>
                 </div>
 
                 <!-- SECCIÓN DE FILTRO DE BÚSQUEDA REDISEÑADA -->
@@ -57,17 +70,20 @@
                 </div>
                 @endif
 
-                <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                <!-- CONTENEDOR DE DATOS: RESPONSIVE DUAL (TABLA EN DESKTOP / TARJETAS EN MÓVIL) -->
+                
+                <!-- 1. VISTA TABULAR PARA TABLET Y ESCRITORIO (md en adelante) -->
+                <div class="hidden md:block overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
                     <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
-                        <thead class="bg-gray-100 dark:bg-gray-700/80 text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                        <thead class="bg-gray-100/95 dark:bg-gray-700/95 backdrop-blur-sm sticky top-0 z-10 text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
                             <tr>
-                                <th scope="col" class="px-4 py-3 text-center">Foto</th>
-                                <th scope="col" class="px-4 py-3 text-left">Usuario</th>
-                                <th scope="col" class="px-4 py-3 text-left">Cédula</th>
-                                <th scope="col" class="px-4 py-3 text-left">Nombre</th>
-                                <th scope="col" class="px-4 py-3 text-left">Apellido</th>
-                                <th scope="col" class="px-4 py-3 text-left">Teléfono</th>
-                                <th scope="col" class="px-4 py-3 text-center">Acciones</th>
+                                <th scope="col" class="px-4 py-3.5 text-center w-16">Foto</th>
+                                <th scope="col" class="px-4 py-3.5 text-left">Usuario</th>
+                                <th scope="col" class="px-4 py-3.5 text-left">Cédula</th>
+                                <th scope="col" class="px-4 py-3.5 text-left">Nombre</th>
+                                <th scope="col" class="px-4 py-3.5 text-left">Apellido</th>
+                                <th scope="col" class="px-4 py-3.5 text-left">Teléfono</th>
+                                <th scope="col" class="px-4 py-3.5 text-center w-28">Acciones</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800 text-sm">
@@ -80,15 +96,19 @@
                                              alt="Foto" class="w-9 h-9 rounded-full object-cover border border-gray-200 dark:border-gray-600 shadow-sm">
                                     </div>
                                 </td>
-                                <td class="px-4 py-2.5 font-medium text-gray-900 dark:text-gray-100">{{ $personal->username }}</td>
-                                <td class="px-4 py-2.5 text-gray-700 dark:text-gray-300">{{ $personal->cedula }}</td>
-                                <td class="px-4 py-2.5 text-gray-800 dark:text-gray-200">{{ $personal->nombre }}</td>
+                                <td class="px-4 py-2.5 font-medium text-gray-900 dark:text-gray-100">
+                                    <span class="inline-flex items-center gap-1 font-mono text-xs">
+                                        {{ $personal->username }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-2.5 text-gray-700 dark:text-gray-300 font-mono text-xs">{{ $personal->cedula }}</td>
+                                <td class="px-4 py-2.5 text-gray-800 dark:text-gray-200 font-medium">{{ $personal->nombre }}</td>
                                 <td class="px-4 py-2.5 text-gray-800 dark:text-gray-200">{{ $personal->apellido }}</td>
-                                <td class="px-4 py-2.5 text-gray-600 dark:text-gray-400">{{ $personal->telefono ?? 'N/A' }}</td>                           
+                                <td class="px-4 py-2.5 text-gray-600 dark:text-gray-400 font-mono text-xs">{{ $personal->telefono ?? 'N/A' }}</td>                           
                                 <td class="px-4 py-2.5 whitespace-nowrap text-center">
-                                    <div class="flex justify-center items-center gap-1.5">
+                                    <div class="flex justify-center items-center gap-2">
                                         <a href="{{ route('personal.edit', $personal->id) }}"
-                                           class="bg-blue-600 hover:bg-blue-700 text-white w-7 h-7 rounded-lg flex items-center justify-center transition shadow-sm"
+                                           class="bg-blue-600 hover:bg-blue-700 text-white w-8 h-8 rounded-xl flex items-center justify-center transition shadow-sm btn-tactile"
                                            title="Editar personal">
                                             <i class="fas fa-edit text-xs"></i>
                                         </a>
@@ -98,7 +118,7 @@
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit"
-                                                    class="bg-red-600 hover:bg-red-700 text-white w-7 h-7 rounded-lg flex items-center justify-center transition shadow-sm"
+                                                    class="bg-red-600 hover:bg-red-700 text-white w-8 h-8 rounded-xl flex items-center justify-center transition shadow-sm btn-tactile"
                                                     title="Eliminar personal">
                                                 <i class="fas fa-trash text-xs"></i>
                                             </button>
@@ -108,10 +128,10 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="7" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                                <td colspan="7" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
                                     <div class="flex flex-col items-center justify-center gap-2">
-                                        <i class="fas fa-user-slash text-3xl text-gray-400 dark:text-gray-500"></i>
-                                        <p class="font-medium">No se encontraron registros de personal</p>
+                                        <i class="fas fa-user-slash text-4xl text-gray-300 dark:text-gray-600 mb-1"></i>
+                                        <p class="font-medium text-sm">No se encontraron registros de personal</p>
                                         @if(request()->filled('search'))
                                             <a href="{{ route('personal.index') }}" class="text-xs text-blue-600 dark:text-blue-400 hover:underline">Limpiar búsqueda</a>
                                         @endif
@@ -123,7 +143,62 @@
                     </table>
                 </div>
 
-                <div class="mt-4">
+                <!-- 2. VISTA EN TARJETAS ADAPTATIVAS PARA SMARTPHONES (md:hidden) -->
+                <div class="md:hidden space-y-3">
+                    @forelse($personals as $personal)
+                    <div class="bg-white dark:bg-gray-800/90 rounded-2xl p-4 border border-gray-200/90 dark:border-gray-700/80 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-gray-100 dark:border-gray-700/60">
+                            <div class="flex items-center gap-3">
+                                <img src="{{ $personal->photo ? asset('storage/' . $personal->photo) : asset('storage/photos/default.png') }}"
+                                     onerror="this.onerror=null; this.src='{{ asset('storage/photos/default.png') }}';"
+                                     alt="Foto" class="w-10 h-10 rounded-full object-cover border border-gray-200 dark:border-gray-600 shadow-sm">
+                                <div>
+                                    <h3 class="font-bold text-gray-900 dark:text-gray-100 text-sm leading-tight">
+                                        {{ $personal->nombre }} {{ $personal->apellido }}
+                                    </h3>
+                                    <span class="text-xs text-gray-500 dark:text-gray-400 font-mono">
+                                        {{ '@' . $personal->username }}
+                                    </span>
+                                </div>
+                            </div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                                C.I: {{ $personal->cedula }}
+                            </span>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1 text-xs">
+                            <span class="text-gray-600 dark:text-gray-300 flex items-center gap-1.5 font-mono">
+                                <i class="fas fa-phone-alt text-gray-400"></i>
+                                {{ $personal->telefono ?? 'Sin teléfono' }}
+                            </span>
+
+                            <div class="flex items-center gap-2">
+                                <a href="{{ route('personal.edit', $personal->id) }}"
+                                   class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white w-8 h-8 rounded-xl flex items-center justify-center transition shadow-sm btn-tactile"
+                                   title="Editar personal">
+                                    <i class="fas fa-edit text-xs"></i>
+                                </a>
+                                <form action="{{ route('personal.destroy', $personal->id) }}" method="POST" class="delete-form inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit"
+                                            class="bg-red-600 hover:bg-red-700 active:scale-95 text-white w-8 h-8 rounded-xl flex items-center justify-center transition shadow-sm btn-tactile"
+                                            title="Eliminar personal">
+                                        <i class="fas fa-trash text-xs"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    @empty
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 border border-gray-200 dark:border-gray-700 text-center text-gray-500 dark:text-gray-400">
+                        <i class="fas fa-user-slash text-4xl text-gray-300 dark:text-gray-600 mb-2"></i>
+                        <p class="font-medium text-sm">No se encontraron registros de personal.</p>
+                    </div>
+                    @endforelse
+                </div>
+
+                <div class="mt-6">
                     {{ $personals->links() }}
                 </div>
 
@@ -131,13 +206,18 @@
         </div>
     </div>
 
+    <!-- Botón flotante a eliminados (visible en móviles) -->
     <a href="{{ route('personal.deleted') }}"
-        class="fixed bottom-5 inferior left-5 bg-red-500 text-white rounded-full w-16 h-16 flex items-center justify-center shadow-lg hover:bg-red-600 transition-all">
-        <i class="fas fa-trash text-2xl"></i>
+        class="fixed bottom-6 left-6 fab-btn z-40 bg-gray-600 hover:bg-gray-500 text-white rounded-full w-12 h-12 flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-all focus:outline-none focus:ring-4 focus:ring-gray-300 btn-tactile sm:hidden"
+        title="Ver Personal Inactivo">
+        <i class="fas fa-trash-restore text-lg"></i>
     </a>
+    
+    <!-- Botón flotante a crear (visible en móviles) -->
     <a href="{{ route('personal.create') }}"
-        class="fixed bottom-5 inferior right-5 bg-blue-500 text-white rounded-full w-16 h-16 flex items-center justify-center shadow-lg hover:bg-blue-600 transition-all">
-        <i class="fas fa-plus text-2xl"></i>
+        class="fixed bottom-6 right-6 fab-btn z-40 bg-blue-600 hover:bg-blue-500 text-white rounded-full w-12 h-12 flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-all focus:outline-none focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 btn-tactile sm:hidden"
+        title="Crear Nuevo Personal">
+        <i class="fas fa-plus text-lg"></i>
     </a>
 </div>
 
