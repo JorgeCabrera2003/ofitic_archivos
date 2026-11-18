@@ -6,6 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    <script>
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+
     <title>{{ config('app.name', 'CONTABILIDAD') }}</title>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
@@ -31,32 +39,30 @@
 
         }
 
+        html, body {
+            min-height: 100vh;
+        }
+
         /* Estilos base para las cards */
         body {
             font-family: 'Nunito';
+            display: flex;
+            flex-direction: column;
+        }
+
+        main {
+            flex: 1 0 auto;
+            width: 100%;
         }
 
         footer {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
+            margin-top: auto;
+            width: 100%;
             background: #111827;
             color: #d1d5db;
             padding: 1rem 0;
             text-align: center;
             z-index: 10;
-            /* Evita que SweetAlert lo cubra */
-        }
-
-        .inferior {
-            z-index: 100;
-        }
-
-        /* Añade margen al contenido para que no quede detrás del footer */
-        main {
-            padding-bottom: 4rem;
-            /* Altura aproximada del footer */
         }
 
         @media (max-width: 767px) {
@@ -81,14 +87,10 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="text-gray-900 antialiased" style="background-color: #0078A6;
-                background-size: cover; 
-                background-position: center; 
-                background-repeat: no-repeat; 
-                background-attachment: fixed;">
+<body class="text-gray-900 dark:text-gray-100 antialiased bg-[#0078A6] dark:bg-slate-900 min-h-screen flex flex-col transition-colors duration-200">
     @include('components.loading')
     @include('components.header')
-    <main>
+    <main class="flex-grow w-full">
         @yield('content')
     </main>
     @include('components.footer')

@@ -93,6 +93,11 @@
     // Script para gráficos de usuarios no básicos (admin/editor)
     @if(auth()->user()->hasRole('admin') || auth()->user()->hasRole('editor') || auth()->user()->hasRole('user'))
     document.addEventListener('DOMContentLoaded', function() {
+        const isDark = document.documentElement.classList.contains('dark');
+        const textColor = isDark ? '#D1D5DB' : '#6B7280';
+        const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.08)';
+        const donutBorder = isDark ? '#1F2937' : '#ffffff';
+
         // Gráfico de distribución de tipos de archivos - DONUT CHART mejorado
         new Chart(document.getElementById('archivosChart'), {
             type: 'doughnut',
@@ -120,7 +125,7 @@
                         '#9C27B0', // PNG - Púrpura
                         '#607D8B'  // Otros - Gris azulado
                     ],
-                    borderColor: '#ffffff',
+                    borderColor: donutBorder,
                     borderWidth: 2,
                     hoverBorderWidth: 3,
                     hoverOffset: 8
@@ -201,11 +206,11 @@
                     y: {
                         beginAtZero: true,
                         grid: {
-                            color: 'rgba(0, 0, 0, 0.1)'
+                            color: gridColor
                         },
                         ticks: {
                             stepSize: 1,
-                            color: '#6B7280'
+                            color: textColor
                         }
                     },
                     x: {
@@ -215,7 +220,7 @@
                         ticks: {
                             maxRotation: 45,
                             minRotation: 45,
-                            color: '#6B7280',
+                            color: textColor,
                             font: {
                                 size: 10
                             }

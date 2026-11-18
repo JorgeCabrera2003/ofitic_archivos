@@ -1,47 +1,65 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-12">
-    <div class="max-w-md mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden">
-            <div class="p-6 text-gray-900 dark:text-gray-100">
-
-                <h1 class="text-xl sm:text-2xl font-semibold mb-4">
-                    {{ isset($tipo) ? 'Editar Tipo' : 'Crear Nuevo Tipo' }}
-                </h1>
-
-                <form action="{{ isset($tipo) ? route('tipos.update', $tipo->id) : route('tipos.store') }}" method="POST">
-                    @csrf
-                    @if(isset($tipo))
-                        @method('PUT')
-                    @endif
-
-                    <div class="mb-4">
-                        <label for="nombre" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            Nombre del Tipo *
-                        </label>
-                        <input type="text" name="nombre" id="nombre"
-                               value="{{ old('nombre', $tipo->nombre ?? '') }}"
-                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-                               required>
-                        @error('nombre')
-                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                        @enderror
+<div class="py-10">
+    <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white dark:bg-gray-800 shadow-xl rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-700/80 transition-colors p-6 sm:p-8">
+            
+            <!-- Encabezado del Formulario -->
+            <div class="flex items-center justify-between pb-5 mb-6 border-b border-gray-200 dark:border-gray-700">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-blue-100 dark:bg-blue-900/60 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl shadow-sm">
+                        <i class="fas fa-edit"></i>
                     </div>
-
-                    <div class="flex justify-between items-center">
-                        <a href="{{ route('tipos.index') }}"
-                           class="bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600 transition">
-                            Cancelar
-                        </a>
-                        <button type="submit"
-                                class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition">
-                            {{ isset($tipo) ? 'Actualizar' : 'Crear' }} Tipo
-                        </button>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-800 dark:text-white">
+                            Editar Tipo de Archivo
+                        </h1>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                            Modifique la denominación del tipo de documento
+                        </p>
                     </div>
-                </form>
+                </div>
 
+                <a href="{{ route('tipos.index') }}" 
+                   class="inline-flex items-center gap-2 text-xs font-semibold text-gray-700 dark:text-gray-200 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 px-3 py-1.5 rounded-xl transition border border-gray-200 dark:border-gray-600 shadow-sm">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
             </div>
+
+            <form action="{{ route('tipos.update', $tipo->id) }}" method="POST" class="space-y-6">
+                @csrf
+                @method('PUT')
+
+                <div>
+                    <label for="nombre" class="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1.5">
+                        <i class="fas fa-signature text-gray-400 mr-1"></i> Nombre del Tipo <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" name="nombre" id="nombre"
+                           value="{{ old('nombre', $tipo->nombre) }}"
+                           class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm h-[42px]"
+                           placeholder="Ej: OFICIOS, CONTRATOS, ACTAS..."
+                           required autofocus>
+                    @error('nombre')
+                        <p class="text-red-500 text-xs mt-1.5 flex items-center gap-1 font-medium">
+                            <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                        </p>
+                    @enderror
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">El nombre debe ser único en el sistema</p>
+                </div>
+
+                <!-- Botones de Acción -->
+                <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <a href="{{ route('tipos.index') }}"
+                       class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-medium text-sm transition flex items-center justify-center gap-2 shadow-sm">
+                        <i class="fas fa-times text-xs"></i> Cancelar
+                    </a>
+                    <button type="submit"
+                            class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition flex items-center justify-center gap-2 shadow-sm hover:shadow">
+                        <i class="fas fa-save text-xs"></i> Actualizar Tipo
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>

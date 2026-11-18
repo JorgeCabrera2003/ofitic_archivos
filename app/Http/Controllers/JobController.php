@@ -18,11 +18,20 @@ class JobController extends Controller
         $query = Job::query();
 
         // Filtro por nombre
-        if ($request->has('nombre') && $request->nombre) {
+        if ($request->filled('nombre')) {
             $query->where('nombre', 'like', '%' . $request->nombre . '%');
         }
 
-        $jobs = $query->orderBy('nombre')->paginate(10);
+        // Filtros por fecha de creación
+        if ($request->filled('fecha_desde')) {
+            $query->whereDate('created_at', '>=', $request->fecha_desde);
+        }
+
+        if ($request->filled('fecha_hasta')) {
+            $query->whereDate('created_at', '<=', $request->fecha_hasta);
+        }
+
+        $jobs = $query->orderBy('nombre')->paginate(10)->withQueryString();
 
         return view('jobs.index', compact('jobs'));
     }

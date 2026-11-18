@@ -1,157 +1,104 @@
 @extends('layouts.app')
 
 @section('content')
-<style>
-    /* Estilos base para los campos del formulario */
-    .personal-input-field {
-        padding: 0.25rem 0.5rem;
-        border: 1px solid #ccc;
-        border-radius: 0.25rem;
-        width: 100%;
-    }
-
-    .personal-select-field {
-        padding: 0.25rem 0.5rem;
-        border: 1px solid #ccc;
-        border-radius: 0.25rem;
-        width: 100%;
-    }
-
-    .personal-input-large {
-        flex-grow: 2;
-        /* Ocupa más espacio */
-    }
-
-    .personal-input-small {
-        flex-grow: 1;
-        /* Ocupa menos espacio */
-    }
-
-    /* Estilos para pantallas pequeñas (hasta 767px) */
-    @media (max-width: 767px) {
-        .personal-flex-col {
-            flex-direction: column;
-            /* Los elementos se apilan verticalmente */
-        }
-
-        .personal-gap-2 {
-            gap: 0.5rem;
-            /* Espacio entre los elementos */
-        }
-
-        .personal-input-large {
-            width: 100%;
-            /* Ocupa todo el ancho disponible */
-        }
-
-        .personal-input-small {
-            width: 50%;
-            /* Ocupa la mitad del ancho disponible */
-        }
-
-        .personal-select-field {
-            width: 50%;
-            /* Ocupa la mitad del ancho disponible */
-        }
-
-        .personal-button {
-            width: 100%;
-            /* El botón ocupa todo el ancho */
-        }
-    }
-
-    /* Estilos para pantallas grandes (768px en adelante) */
-    @media (min-width: 768px) {
-        .personal-md-flex-row {
-            flex-direction: row;
-            /* Los elementos se colocan en una fila */
-        }
-
-        .personal-md-flex-row .personal-input-large {
-            flex: 2;
-            /* Ocupa más espacio */
-        }
-
-        .personal-md-flex-row .personal-input-small {
-            flex: 1;
-            /* Ocupa menos espacio */
-        }
-
-        .personal-md-flex-row .personal-button {
-            width: auto;
-            /* El botón tiene un ancho automático */
-        }
-
-        .personal-select-field {
-            padding: 0.25rem 0.5rem;
-            border: 1px solid #ccc;
-            border-radius: 0.25rem;
-            width: 30%;
-        }
-    }
-</style>
-<div class="py-12">
+<div class="py-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden">
+        <div class="bg-white dark:bg-gray-800 shadow-xl rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-700/80 transition-colors">
             <div class="p-6 text-gray-900 dark:text-gray-100">
 
-                <h1 class="text-2xl font-semibold mb-4">Lista de Personal</h1>
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 pb-4 border-b border-gray-200 dark:border-gray-700 gap-3">
+                    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-800 dark:text-white flex items-center gap-2">
+                        <i class="fas fa-user-times text-red-600 dark:text-red-400"></i>
+                        Personal Inactivo / Papelera
+                    </h1>
 
-                <form method="GET" action="{{ route('personal.index') }}" class="mb-4 flex personal-flex-col personal-md-flex-row personal-gap-2">
-                    <div class="flex flex-1">
-                        <!-- Input de búsqueda por cédula -->
-                        <input type="text" id="cedula" name="search" placeholder="Buscar por cédula" value="{{ request('search') }}"
-                            class="personal-input-field personal-input-large mr-2">
+                    @if(request()->filled('search'))
+                        <a href="{{ route('personal.deleted') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:underline">
+                            <i class="fas fa-times-circle"></i> Quitar filtros
+                        </a>
+                    @endif
+                </div>
 
-                        <button type="submit" class="personal-button bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 flex-1">
-                            Buscar
-                        </button>
-                    </div>
-                </form>
+                <!-- SECCIÓN DE BÚSQUEDA -->
+                <div class="mb-6 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden bg-gray-50/50 dark:bg-gray-800/60 shadow-sm p-4">
+                    <form method="GET" action="{{ route('personal.deleted') }}" class="flex flex-col sm:flex-row gap-3 items-center">
+                        <div class="relative flex-1 w-full">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                                <i class="fas fa-search text-sm"></i>
+                            </span>
+                            <input type="text" name="search" placeholder="Buscar personal inactivo por cédula, nombre o usuario..." 
+                                   value="{{ request('search') }}"
+                                   class="w-full pl-10 pr-4 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm h-[40px]">
+                        </div>
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <button type="submit" 
+                                    class="flex-1 sm:flex-initial bg-blue-600 hover:bg-blue-700 text-white font-medium px-5 py-2 rounded-lg shadow-sm hover:shadow transition flex items-center justify-center gap-1.5 text-sm h-[40px] whitespace-nowrap">
+                                <i class="fas fa-search text-xs"></i> Buscar
+                            </button>
+                            @if(request()->filled('search'))
+                            <a href="{{ route('personal.deleted') }}" 
+                               class="bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 font-medium px-4 py-2 rounded-lg transition flex items-center justify-center gap-1.5 text-sm h-[40px] whitespace-nowrap"
+                               title="Limpiar búsqueda">
+                                <i class="fas fa-undo text-xs"></i> Limpiar
+                            </a>
+                            @endif
+                        </div>
+                    </form>
+                </div>
 
-                <div class="overflow-x-auto">
-                    <table class="min-w-full border border-gray-300 dark:border-gray-700 text-left text-sm">
-                        <thead class="bg-gray-200 dark:bg-gray-700">
+                <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
+                        <thead class="bg-gray-100 dark:bg-gray-700/80 text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
                             <tr>
-                                <th class="px-4 py-2 text-center">Foto</th>
-                                <th>Usuario</th>
-                                <th>Cédula</th>
-                                <th>Nombre</th>
-                                <th>Apellido</th>
-                                <th>Teléfono</th>
-                                <th>Género</th>
-                                <th class="px-4 py-3 text-center">Acciones</th>
+                                <th scope="col" class="px-4 py-3 text-center">Foto</th>
+                                <th scope="col" class="px-4 py-3 text-left">Usuario</th>
+                                <th scope="col" class="px-4 py-3 text-left">Cédula</th>
+                                <th scope="col" class="px-4 py-3 text-left">Nombre</th>
+                                <th scope="col" class="px-4 py-3 text-left">Apellido</th>
+                                <th scope="col" class="px-4 py-3 text-left">Teléfono</th>
+                                <th scope="col" class="px-4 py-3 text-left">Género</th>
+                                <th scope="col" class="px-4 py-3 text-center">Acciones</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            @foreach($deletedPersonals as $personal)
-                            <tr
-                                class="border-b dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
-                                <td class="px-4 py-2 text-center">
-                                    <img src="{{ $personal->photo ?  asset('storage/' . $personal->photo) : asset('storage/photos/default.png') }}"
-                                        onerror="this.onerror=null; this.src='{{ asset('storage/photos/default.png') }}';"
-                                        alt="Foto" class="w-8 h-8 m-1">
+                        <tbody class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800 text-sm">
+                            @forelse($deletedPersonals as $personal)
+                            <tr class="hover:bg-blue-50/40 dark:hover:bg-gray-700/50 transition-colors">
+                                <td class="px-4 py-2.5 text-center">
+                                    <div class="flex justify-center">
+                                        <img src="{{ $personal->photo ?  asset('storage/' . $personal->photo) : asset('storage/photos/default.png') }}"
+                                             onerror="this.onerror=null; this.src='{{ asset('storage/photos/default.png') }}';"
+                                             alt="Foto" class="w-9 h-9 rounded-full object-cover border border-gray-200 dark:border-gray-600 shadow-sm opacity-75">
+                                    </div>
                                 </td>
-                                <td>{{ $personal->username }}</td>
-                                <td>{{ $personal->cedula }}</td>
-                                <td>{{ $personal->nombre }}</td>
-                                <td>{{ $personal->apellido }}</td>
-                                <td>{{ $personal->telefono }}</td>
-                                <td>{{ $personal->gender }}</td>
-                                <td class="px-4 py-2 flex space-x-2">
-     
+                                <td class="px-4 py-2.5 font-medium text-gray-900 dark:text-gray-100">{{ $personal->username }}</td>
+                                <td class="px-4 py-2.5 text-gray-700 dark:text-gray-300">{{ $personal->cedula }}</td>
+                                <td class="px-4 py-2.5 text-gray-800 dark:text-gray-200">{{ $personal->nombre }}</td>
+                                <td class="px-4 py-2.5 text-gray-800 dark:text-gray-200">{{ $personal->apellido }}</td>
+                                <td class="px-4 py-2.5 text-gray-600 dark:text-gray-400">{{ $personal->telefono ?? 'N/A' }}</td>
+                                <td class="px-4 py-2.5 text-gray-600 dark:text-gray-400">{{ $personal->gender ?? 'N/A' }}</td>
+                                <td class="px-4 py-2.5 whitespace-nowrap text-center">
                                     <form action="{{ route('personal.restore', $personal->id) }}" method="POST"
-                                        class="delete-form">
+                                          class="delete-form inline">
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit"
-                                            class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 transition">
-                                            Restaurar
+                                                class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium shadow-sm transition inline-flex items-center gap-1.5"
+                                                title="Restaurar personal">
+                                            <i class="fas fa-trash-restore text-xs"></i> Restaurar
                                         </button>
                                     </form>
                                 </td>
                             </tr>
-                            @endforeach
+                            @empty
+                            <tr>
+                                <td colspan="8" class="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                                    <div class="flex flex-col items-center justify-center gap-2">
+                                        <i class="fas fa-check-circle text-3xl text-emerald-500"></i>
+                                        <p class="font-medium">No hay registros de personal eliminados</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>

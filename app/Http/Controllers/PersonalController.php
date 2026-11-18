@@ -31,13 +31,19 @@ class PersonalController extends Controller
             ->where('estatus', 'activo')
             ->orderBy('ubicacion_fisica', 'desc');
 
-        // Filtro por cédula
-        if ($request->has('search') && $request->search) {
-            $query->where('cedula', 'like', '%' . $request->search . '%');
+        // Filtro por búsqueda general (cédula, nombre, apellido o usuario)
+        if ($request->filled('search')) {
+            $term = $request->search;
+            $query->where(function($q) use ($term) {
+                $q->where('cedula', 'like', '%' . $term . '%')
+                  ->orWhere('nombre', 'like', '%' . $term . '%')
+                  ->orWhere('apellido', 'like', '%' . $term . '%')
+                  ->orWhere('username', 'like', '%' . $term . '%');
+            });
         }
 
-        // Paginación
-        $personals = $query->paginate(5);
+        // Paginación con persistencia de query params
+        $personals = $query->paginate(5)->withQueryString();
 
         // Mapear para agregar campo virtual `verified`
         $personals->getCollection()->transform(function ($personal) use ($hoy) {
@@ -344,9 +350,21 @@ class PersonalController extends Controller
         ]);
     }
 
-    public function deleted()
+    public function deleted(Request $request)
     {
-        $deletedPersonals = Personal::where('estatus', 'inactivo')->paginate(5);
+        $query = Personal::where('estatus', 'inactivo');
+
+        if ($request->filled('search')) {
+            $term = $request->search;
+            $query->where(function($q) use ($term) {
+                $q->where('cedula', 'like', '%' . $term . '%')
+                  ->orWhere('nombre', 'like', '%' . $term . '%')
+                  ->orWhere('apellido', 'like', '%' . $term . '%')
+                  ->orWhere('username', 'like', '%' . $term . '%');
+            });
+        }
+
+        $deletedPersonals = $query->paginate(5)->withQueryString();
         return view('personal.deleted', compact('deletedPersonals'));
     }
 

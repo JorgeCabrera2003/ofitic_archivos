@@ -1,87 +1,96 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden">
-            <div class="p-6 text-gray-900 dark:text-gray-100">
-
-                <!-- Título de la página -->
-                <h1 class="text-2xl font-semibold mb-4">Perfil de Usuario</h1>
-
-                <!-- Tarjeta de información del perfil -->
-                <div class="grid grid-cols-1 md:grid-cols-1 gap-6">
-                    <!-- Columna izquierda: Foto y datos básicos -->
-                    <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-lg shadow-sm">
-                        <div class="flex flex-col items-center space-y-4">
-                            <!-- Foto de perfil -->
-                            @php
-                            $photo = $personal->photo ?? null;
-                            $verified = $personal->verified ?? null;
-                            $fecha_ultimo_pago = $personal->fecha_ultimo_pago ?? null;
-                            $nombre = $personal->nombre ?? "N/A";
-                            $apellido = $personal->apellido ?? "N/A";
-                            $telefono = $personal->telefono ?? "N/A";
-                            $gender = $personal->gender = 'M' ? 'MASCULINO' : 'FEMENINO' ?? "N/A";
-                            @endphp
-                            
-                            <img src="{{ $photo ? asset('storage/' . $photo) : asset('storage/photos/default.png') }}"
-                                onerror="this.onerror=null; this.src='{{ asset('storage/photos/default.png') }}';"    
-                                alt="Foto de perfil" class="w-32 h-32 rounded-full object-cover border-4 border-blue-500">
-
-                            <!-- Nombre y cédula -->
-                            <div class="text-center">
-                                <h2 class="text-xl font-semibold">{{ $nombre }} {{ $apellido }}</h2>
-                                <p class="text-gray-600 dark:text-gray-300">Cédula de identidad: {{ $personal->cedula }}</p>
-                            </div>
-                        </div>
-
-                        <!-- Información básica -->
-                        <div class="mt-6 space-y-2">
-                            <div class="flex justify-between">
-                                <span class="text-gray-600 dark:text-gray-300">Teléfono:</span>
-                                <span class="font-medium">{{ $telefono }}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-gray-600 dark:text-gray-300">Contacto Emergencia:</span>
-                                <span class="font-medium">{{ $personal->contacto_emergencia }}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-gray-600 dark:text-gray-300">Género:</span>
-                                <span class="font-medium">{{ $gender }}</span>
-                            </div>
-                            <div class="flex justify-between">
-                                <span class="text-gray-600 dark:text-gray-300">Email:</span>
-                                <span class="font-medium">{{ $personal->email }}</span>
-                            </div>
-                        </div>
-                        <div class="space-y-4 mt-6">
-                            <a href="{{ route('profile.edit') }}"
-                                class="w-full bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition flex items-center justify-center">
-                                <i class="fas fa-edit mr-2"></i> Editar Perfil
-                            </a>
-                        </div>
+<div class="py-10">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white dark:bg-gray-800 shadow-xl rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-700/80 transition-colors p-6 sm:p-8">
+            
+            <!-- Encabezado -->
+            <div class="flex items-center justify-between pb-5 mb-6 border-b border-gray-200 dark:border-gray-700">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-blue-100 dark:bg-blue-900/60 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl shadow-sm">
+                        <i class="fas fa-id-badge"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-800 dark:text-white">
+                            Mi Perfil de Usuario
+                        </h1>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                            Detalles de la cuenta institucional e información personal
+                        </p>
                     </div>
                 </div>
 
+                <a href="{{ route('profile.edit') }}" 
+                   class="inline-flex items-center gap-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 rounded-xl transition shadow-sm hover:shadow">
+                    <i class="fas fa-edit"></i> Editar Datos
+                </a>
+            </div>
+
+            @php
+                $photo = $personal->photo ?? null;
+                $nombre = $personal->nombre ?? "N/A";
+                $apellido = $personal->apellido ?? "N/A";
+                $telefono = $personal->telefono ?? "No registrado";
+                $contactoEmergencia = $personal->contacto_emergencia ?? "No registrado";
+                $gender = ($personal->gender == 'M') ? 'Masculino' : (($personal->gender == 'F') ? 'Femenino' : 'Otro');
+            @endphp
+
+            <!-- Contenido del perfil -->
+            <div class="flex flex-col sm:flex-row gap-8 items-center sm:items-start">
+                <!-- Avatar y Nombre -->
+                <div class="flex flex-col items-center text-center sm:w-1/3">
+                    <div class="w-32 h-32 rounded-full overflow-hidden border-4 border-blue-500 shadow-lg mb-3 bg-gray-100 dark:bg-gray-700">
+                        <img src="{{ $photo ? asset('storage/' . $photo) : asset('storage/photos/default.png') }}"
+                             onerror="this.onerror=null; this.src='{{ asset('storage/photos/default.png') }}';"    
+                             alt="Foto de perfil" class="w-full h-full object-cover">
+                    </div>
+                    <h2 class="text-lg font-bold text-gray-900 dark:text-white">{{ $nombre }} {{ $apellido }}</h2>
+                    <p class="text-xs font-semibold text-blue-600 dark:text-blue-400">@ {{ $personal->username }}</p>
+                    <span class="inline-flex items-center gap-1 mt-2 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-700">
+                        <i class="fas fa-id-card text-[10px]"></i> C.I. {{ $personal->cedula }}
+                    </span>
+                </div>
+
+                <!-- Detalles de la cuenta -->
+                <div class="flex-1 w-full bg-gray-50/70 dark:bg-gray-700/40 rounded-2xl p-5 border border-gray-200 dark:border-gray-600 space-y-3">
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-600/60 text-sm">
+                        <span class="text-gray-500 dark:text-gray-400 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fas fa-envelope text-gray-400"></i> Correo Electrónico
+                        </span>
+                        <span class="font-medium text-gray-900 dark:text-gray-100">{{ $personal->email }}</span>
+                    </div>
+
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-600/60 text-sm">
+                        <span class="text-gray-500 dark:text-gray-400 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fas fa-phone text-gray-400"></i> Teléfono
+                        </span>
+                        <span class="font-medium text-gray-900 dark:text-gray-100">{{ $telefono }}</span>
+                    </div>
+
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-600/60 text-sm">
+                        <span class="text-gray-500 dark:text-gray-400 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fas fa-phone-alt text-gray-400"></i> Contacto Emergencia
+                        </span>
+                        <span class="font-medium text-gray-900 dark:text-gray-100">{{ $contactoEmergencia }}</span>
+                    </div>
+
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-600/60 text-sm">
+                        <span class="text-gray-500 dark:text-gray-400 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fas fa-venus-mars text-gray-400"></i> Género
+                        </span>
+                        <span class="font-medium text-gray-900 dark:text-gray-100">{{ $gender }}</span>
+                    </div>
+
+                    <div class="flex justify-between items-center py-2 text-sm">
+                        <span class="text-gray-500 dark:text-gray-400 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fas fa-building text-gray-400"></i> Ubicación Física
+                        </span>
+                        <span class="font-medium text-gray-900 dark:text-gray-100">{{ $personal->ubicacion_fisica ?? 'No asignada' }}</span>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
-
-<script>
-    function generatePayment(cedula, fechaUltimoPago) {
-        if (!fechaUltimoPago) {
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'No hay pagos registrados para generar un recibo.',
-                timer: 3000
-            });
-        } else {
-            // Abrir en una nueva pestaña
-           
-        }
-    }
-</script>
 @endsection
