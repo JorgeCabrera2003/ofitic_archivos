@@ -25,6 +25,25 @@
         overflow-y: auto;
     }
 
+    @media (max-width: 640px) {
+        .modal {
+            display: none;
+            align-items: flex-end;
+        }
+        .modal-content {
+            margin: auto 0 0 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            border-radius: 1.5rem 1.5rem 0 0 !important;
+            max-height: 90dvh !important;
+            padding: 1.25rem !important;
+        }
+        .archivos-container {
+            grid-template-columns: 1fr !important;
+            gap: 12px !important;
+        }
+    }
+
     .archivos-container {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
@@ -105,11 +124,21 @@
                         Lista de Registros
                     </h1>
 
-                    @if(request()->anyFilled(['nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_doc_desde', 'fecha_doc_hasta', 'fecha_desde', 'fecha_hasta']))
-                        <button onclick="limpiarFiltros()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:underline">
-                            <i class="fas fa-times-circle"></i> Quitar todos los filtros
-                        </button>
-                    @endif
+                    <div class="flex items-center gap-2">
+                        @if(request()->anyFilled(['nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_doc_desde', 'fecha_doc_hasta', 'fecha_desde', 'fecha_hasta']))
+                            <button onclick="limpiarFiltros()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:underline mr-1">
+                                <i class="fas fa-times-circle"></i> Quitar filtros
+                            </button>
+                        @endif
+
+                        @if(auth()->user()->hasRole('admin') || auth()->user()->hasRole('editor'))
+                            <a href="{{ route('registro.create') }}" 
+                               class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 rounded-xl transition shadow-sm hover:shadow btn-tactile">
+                                <i class="fas fa-plus"></i>
+                                <span>Nuevo Registro</span>
+                            </a>
+                        @endif
+                    </div>
                 </div>
 
                 <!-- SECCIÓN DE FILTROS REDISEÑADA -->
@@ -300,32 +329,34 @@
                 </div>
                 @endif
 
-                <!-- TABLA DE REGISTROS -->
-                <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
-                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
-                        <thead class="bg-gray-100 dark:bg-gray-700/80 text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                <!-- CONTENEDOR DE DATOS: RESPONSIVE DUAL (TABLA EN DESKTOP / TARJETAS EN MÓVIL) -->
+                
+                <!-- 1. VISTA TABULAR PARA ESCRITORIO Y TABLET (md en adelante) -->
+                <div class="hidden md:block overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                    <table class="w-full min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
+                        <thead class="bg-gray-100/95 dark:bg-gray-700/95 backdrop-blur-sm sticky top-0 z-10 text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
                             <tr>
-                                <th scope="col" class="px-4 py-3 text-center">N° Registro</th>
-                                <th scope="col" class="px-4 py-3 text-left min-w-[220px] max-w-xs">Descripción</th>
-                                <th scope="col" class="px-4 py-3 text-center">Archivista</th>
-                                <th scope="col" class="px-4 py-3 text-center">Oficina</th>
-                                <th scope="col" class="px-4 py-3 text-center">Tipo</th>
-                                <th scope="col" class="px-4 py-3 text-center">Fecha</th>
-                                <th scope="col" class="px-4 py-3 text-center">Archivos</th>
+                                <th scope="col" class="px-3 py-3.5 text-center w-28 whitespace-nowrap">N° Registro</th>
+                                <th scope="col" class="px-3 py-3.5 text-left min-w-[180px]">Descripción</th>
+                                <th scope="col" class="px-2.5 py-3.5 text-center w-36 whitespace-nowrap">Archivista</th>
+                                <th scope="col" class="px-3 py-3.5 text-center min-w-[140px] max-w-[200px]">Oficina</th>
+                                <th scope="col" class="px-2.5 py-3.5 text-center w-28 whitespace-nowrap">Tipo</th>
+                                <th scope="col" class="px-2.5 py-3.5 text-center w-24 whitespace-nowrap">Fecha</th>
+                                <th scope="col" class="px-2 py-3.5 text-center w-20 whitespace-nowrap">Archivos</th>
                                 @if (!auth()->user()->hasAnyRole('user'))
-                                <th scope="col" class="px-4 py-3 text-center">Acciones</th>
+                                <th scope="col" class="px-3 py-3.5 text-center w-28 whitespace-nowrap min-w-[105px]">Acciones</th>
                                 @endif
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800 text-center text-sm">
                             @forelse($registros as $registro)
                             <tr class="hover:bg-blue-50/40 dark:hover:bg-gray-700/50 transition-colors">
-                                <td class="px-4 py-3 font-semibold text-gray-900 dark:text-gray-100 whitespace-nowrap">
+                                <td class="px-3 py-2.5 font-semibold text-gray-900 dark:text-gray-100 whitespace-nowrap font-mono text-xs">
                                     {{ $registro->nro_registro }}
                                 </td>
 
                                 <!-- COLUMNA DESCRIPCIÓN CON MÁXIMO 2 LÍNEAS VISIBLES Y TOOLTIP FLOTANTE INTELIGENTE -->
-                                <td class="px-4 py-3 text-left">
+                                <td class="px-3 py-2.5 text-left">
                                     <div class="desc-cell-trigger group cursor-pointer inline-block w-full"
                                          data-desc="{{ $registro->descripcion }}"
                                          data-reg="{{ $registro->nro_registro }}">
@@ -336,36 +367,36 @@
                                     </div>
                                 </td>
 
-                                <td class="px-4 py-3 text-gray-700 dark:text-gray-300 whitespace-nowrap" 
+                                <td class="px-2.5 py-2.5 text-gray-700 dark:text-gray-300 whitespace-nowrap" 
                                     title="{{ $registro->personal ? ($registro->personal->nombre . ' ' . $registro->personal->apellido) : 'N/A' }}">
                                     @if($registro->personal)
                                         <div class="leading-tight flex flex-col items-center">
-                                            <span class="font-medium text-gray-800 dark:text-gray-200">{{ $registro->personal->primer_nombre }}</span>
-                                            <span class="text-gray-600 dark:text-gray-400">{{ $registro->personal->primer_apellido }}</span>
+                                            <span class="font-medium text-gray-800 dark:text-gray-200 text-xs">{{ $registro->personal->primer_nombre }}</span>
+                                            <span class="text-gray-500 dark:text-gray-400 text-[11px]">{{ $registro->personal->primer_apellido }}</span>
                                         </div>
                                     @else
-                                        N/A
+                                        <span class="text-gray-400 text-xs">N/A</span>
                                     @endif
                                 </td>
 
-                                <td class="px-4 py-3 text-gray-700 dark:text-gray-300">
+                                <td class="px-3 py-2.5 text-gray-700 dark:text-gray-300 text-xs leading-snug">
                                     {{ $registro->ubicacion->nombre ?? 'N/A' }}
                                 </td>
 
-                                <td class="px-4 py-3">
-                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border border-gray-300 dark:border-gray-600">
+                                <td class="px-2.5 py-2.5 text-center">
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border border-gray-300 dark:border-gray-600">
                                         {{ $registro->tipo_archivo->nombre ?? 'N/A' }}
                                     </span>
                                 </td>
 
-                                <td class="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
+                                <td class="px-2.5 py-2.5 text-gray-600 dark:text-gray-300 whitespace-nowrap font-mono text-xs">
                                     {{ $registro->created_at->format('d/m/Y') }}
                                 </td>
 
-                                <td class="px-4 py-3 whitespace-nowrap">
+                                <td class="px-2 py-2.5 whitespace-nowrap text-center">
                                     @if($registro->archivos->count() > 0)
-                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
-                                            <i class="fas fa-paperclip"></i> ({{ $registro->archivos->count() }})
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
+                                            <i class="fas fa-paperclip text-[10px]"></i> {{ $registro->archivos->count() }}
                                         </span>
                                     @else
                                         <span class="text-gray-400 dark:text-gray-500 text-xs">(0)</span>
@@ -373,17 +404,17 @@
                                 </td>
 
                                 @if (!auth()->user()->hasAnyRole('user'))
-                                <td class="px-4 py-3 whitespace-nowrap">
+                                <td class="px-3 py-2.5 whitespace-nowrap text-center">
                                     <div class="flex justify-center items-center gap-1.5">
                                         <!-- Botón para ver archivos -->
                                         @if($registro->archivos->count() > 0)
                                             <button onclick="mostrarArchivos({{ $registro->id }})" 
-                                                    class="bg-emerald-600 hover:bg-emerald-700 text-white w-7 h-7 rounded-lg flex items-center justify-center transition shadow-sm"
+                                                    class="bg-emerald-600 hover:bg-emerald-700 text-white w-8 h-8 rounded-xl flex items-center justify-center transition shadow-sm btn-tactile"
                                                     title="Ver archivos">
                                                 <i class="fas fa-eye text-xs"></i>
                                             </button>
                                         @else
-                                            <button class="bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500 w-7 h-7 rounded-lg flex items-center justify-center cursor-not-allowed" disabled
+                                            <button class="bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500 w-8 h-8 rounded-xl flex items-center justify-center cursor-not-allowed" disabled
                                                     title="Sin archivos">
                                                 <i class="fas fa-eye-slash text-xs"></i>
                                             </button>
@@ -392,7 +423,7 @@
                                         @if(auth()->user()->hasRole('admin') || (auth()->user()->hasRole('editor')))
                                         <!-- Botón Editar -->
                                         <a href="{{ route('registro.edit', $registro->id) }}"
-                                            class="bg-blue-600 hover:bg-blue-700 text-white w-7 h-7 rounded-lg flex items-center justify-center transition shadow-sm"
+                                            class="bg-blue-600 hover:bg-blue-700 text-white w-8 h-8 rounded-xl flex items-center justify-center transition shadow-sm btn-tactile"
                                             title="Editar registro">
                                             <i class="fas fa-edit text-xs"></i>
                                         </a>
@@ -403,7 +434,7 @@
                                             @csrf
                                             @method('PATCH') 
                                             <button type="submit"
-                                                    class="bg-red-600 hover:bg-red-700 text-white w-7 h-7 rounded-lg flex items-center justify-center transition shadow-sm"
+                                                    class="bg-red-600 hover:bg-red-700 text-white w-8 h-8 rounded-xl flex items-center justify-center transition shadow-sm btn-tactile"
                                                     title="Eliminar registro">
                                                 <i class="fas fa-trash text-xs"></i>
                                             </button>
@@ -415,16 +446,127 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="8" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
+                                <td colspan="8" class="px-4 py-12 text-center text-gray-500 dark:text-gray-400">
                                     <div class="flex flex-col items-center justify-center gap-2">
-                                        <i class="fas fa-inbox text-3xl text-gray-400 dark:text-gray-600"></i>
-                                        <span>No se encontraron registros que coincidan con la búsqueda.</span>
+                                        <i class="fas fa-inbox text-4xl text-gray-300 dark:text-gray-600 mb-1"></i>
+                                        <span class="font-medium text-sm">No se encontraron registros que coincidan con la búsqueda.</span>
                                     </div>
                                 </td>
                             </tr>
                             @endforelse
                         </tbody>
                     </table>
+                </div>
+
+                <!-- 2. VISTA EN TARJETAS ADAPTATIVAS PARA SMARTPHONES (md:hidden) -->
+                <div class="md:hidden space-y-3.5">
+                    @forelse($registros as $registro)
+                    <div class="bg-white dark:bg-gray-800/90 rounded-2xl p-4 border border-gray-200/90 dark:border-gray-700/80 shadow-sm hover:shadow-md transition-all space-y-3">
+                        <!-- Cabecera de la tarjeta móvil: N° y Badges -->
+                        <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-gray-100 dark:border-gray-700/60">
+                            <div class="flex items-center gap-2">
+                                <span class="p-1.5 rounded-lg bg-blue-100 dark:bg-blue-900/60 text-blue-600 dark:text-blue-400 text-xs">
+                                    <i class="fas fa-hashtag"></i>
+                                </span>
+                                <span class="font-bold text-gray-900 dark:text-gray-100 font-mono text-sm tracking-tight">
+                                    {{ $registro->nro_registro }}
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-wrap justify-end">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600">
+                                    {{ $registro->tipo_archivo->nombre ?? 'N/A' }}
+                                </span>
+                                @if($registro->archivos->count() > 0)
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
+                                        <i class="fas fa-paperclip text-[10px]"></i> {{ $registro->archivos->count() }}
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <!-- Cuerpo: Descripción -->
+                        <div>
+                            <p class="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                                <i class="fas fa-align-left text-blue-500 text-[10px]"></i> Descripción
+                            </p>
+                            <p class="text-sm text-gray-800 dark:text-gray-200 leading-relaxed break-words">
+                                {{ $registro->descripcion }}
+                            </p>
+                        </div>
+
+                        <!-- Cuadrícula de metadatos (2 columnas) -->
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-gray-100 dark:border-gray-700/60 text-xs">
+                            <!-- Archivista -->
+                            <div class="bg-gray-50/80 dark:bg-gray-700/40 p-2.5 rounded-xl border border-gray-100 dark:border-gray-700/50">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 block mb-0.5">
+                                    <i class="fas fa-user-edit text-blue-500 mr-1"></i> Archivista
+                                </span>
+                                @if($registro->personal)
+                                    <span class="font-semibold text-gray-800 dark:text-gray-200 block truncate" title="{{ $registro->personal->nombre }} {{ $registro->personal->apellido }}">
+                                        {{ $registro->personal->primer_nombre }} {{ $registro->personal->primer_apellido }}
+                                    </span>
+                                @else
+                                    <span class="text-gray-400">N/A</span>
+                                @endif
+                            </div>
+
+                            <!-- Oficina -->
+                            <div class="bg-gray-50/80 dark:bg-gray-700/40 p-2.5 rounded-xl border border-gray-100 dark:border-gray-700/50">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 block mb-0.5">
+                                    <i class="fas fa-building text-blue-500 mr-1"></i> Oficina
+                                </span>
+                                <span class="font-semibold text-gray-800 dark:text-gray-200 block truncate" title="{{ $registro->ubicacion->nombre ?? 'N/A' }}">
+                                    {{ $registro->ubicacion->nombre ?? 'N/A' }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Pie de tarjeta: Fecha y Acciones touch-friendly -->
+                        <div class="flex items-center justify-between pt-2.5 border-t border-gray-100 dark:border-gray-700/60 gap-2">
+                            <div class="text-[11px] text-gray-500 dark:text-gray-400 flex items-center gap-1 font-mono">
+                                <i class="fas fa-calendar-alt text-gray-400"></i>
+                                <span>{{ $registro->created_at->format('d/m/Y') }}</span>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                @if($registro->archivos->count() > 0)
+                                    <button onclick="mostrarArchivos({{ $registro->id }})" 
+                                            class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm btn-tactile">
+                                        <i class="fas fa-eye text-xs"></i> <span>Ver ({{ $registro->archivos->count() }})</span>
+                                    </button>
+                                @else
+                                    <button class="bg-gray-100 dark:bg-gray-700/60 text-gray-400 dark:text-gray-500 px-2.5 py-1.5 rounded-xl text-xs font-medium cursor-not-allowed" disabled>
+                                        <i class="fas fa-eye-slash text-xs"></i> <span>Sin archivos</span>
+                                    </button>
+                                @endif
+
+                                @if (!auth()->user()->hasAnyRole('user'))
+                                    @if(auth()->user()->hasRole('admin') || (auth()->user()->hasRole('editor')))
+                                        <a href="{{ route('registro.edit', $registro->id) }}"
+                                           class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white w-8 h-8 rounded-xl flex items-center justify-center transition shadow-sm btn-tactile"
+                                           title="Editar">
+                                            <i class="fas fa-edit text-xs"></i>
+                                        </a>
+                                        <form action="{{ route('registro.destroy', $registro->id) }}" method="POST" class="delete-form inline">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit"
+                                                    class="bg-red-600 hover:bg-red-700 active:scale-95 text-white w-8 h-8 rounded-xl flex items-center justify-center transition shadow-sm btn-tactile"
+                                                    title="Eliminar">
+                                                <i class="fas fa-trash text-xs"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                    @empty
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 border border-gray-200 dark:border-gray-700 text-center text-gray-500 dark:text-gray-400">
+                        <i class="fas fa-inbox text-4xl text-gray-300 dark:text-gray-600 mb-2"></i>
+                        <p class="font-medium text-sm">No se encontraron registros que coincidan con la búsqueda.</p>
+                    </div>
+                    @endforelse
                 </div>
 
                 <!-- Paginación -->
@@ -438,9 +580,9 @@
 
     @if (auth()->user()->hasAnyRole(['admin', 'editor']))
     <a href="{{ route('registro.create') }}"
-        class="fixed bottom-6 right-6 z-40 bg-blue-600 text-white rounded-full w-14 h-14 flex items-center justify-center shadow-2xl hover:bg-blue-500 hover:scale-105 transition-all focus:outline-none focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800"
+        class="fixed bottom-6 right-6 fab-btn z-40 bg-blue-600 text-white rounded-full w-12 h-12 flex items-center justify-center shadow-2xl hover:bg-blue-500 hover:scale-105 active:scale-95 transition-all focus:outline-none focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 btn-tactile sm:hidden"
         title="Crear Nuevo Registro">
-        <i class="fas fa-plus text-xl"></i>
+        <i class="fas fa-plus text-lg"></i>
     </a>
     @endif
 </div>

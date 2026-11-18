@@ -72,9 +72,9 @@
     }
 </style>
 
-<div class="py-10">
+<div class="py-6 sm:py-8">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div id="formCard" class="bg-white dark:bg-gray-800 shadow-xl rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-700/80 transition-colors p-6 sm:p-8">
+        <div id="formCard" class="bg-white dark:bg-gray-800 shadow-xl rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-700/80 transition-colors p-5 sm:p-7">
             
             <!-- Encabezado del Formulario -->
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-5 mb-6 border-b border-gray-200 dark:border-gray-700 gap-4">
@@ -273,15 +273,15 @@
                         <i class="fas fa-plus-circle text-gray-400 mr-1"></i> Añadir Nuevos Archivos
                     </label>
                     
-                    <div class="file-upload-dropzone bg-gray-50/70 dark:bg-gray-700/30 rounded-2xl p-6 text-center cursor-pointer relative" id="dropZone">
-                        <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-600 dark:text-blue-400 flex items-center justify-center text-2xl shadow-sm">
+                    <div class="file-upload-dropzone bg-gray-50/70 dark:bg-gray-700/30 rounded-2xl p-4 sm:p-5 text-center cursor-pointer relative" id="dropZone">
+                        <div class="w-10 h-10 mx-auto mb-2 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg shadow-sm">
                             <i class="fas fa-cloud-upload-alt"></i>
                         </div>
                         
-                        <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                        <h3 class="text-xs sm:text-sm font-semibold text-gray-800 dark:text-gray-200">
                             Arrastra y suelta tus archivos aquí
                         </h3>
-                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 mb-3">
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 mb-2.5">
                             o haz clic en el botón para explorar en tu equipo
                         </p>
                         
@@ -290,12 +290,12 @@
                             accept="*/*">
                         
                         <button type="button" id="selectFilesBtn" 
-                            class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm hover:shadow transition">
+                            class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-sm hover:shadow transition">
                             <i class="fas fa-folder-open"></i> Explorar Archivos
                             <span id="fileCount" class="bg-blue-800 text-white rounded-full px-2 py-0.5 text-xs font-bold" style="display: none;">0</span>
                         </button>
                         
-                        <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-3">
+                        <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-2">
                             Puede adjuntar archivos adicionales de cualquier tipo
                         </p>
                     </div>
