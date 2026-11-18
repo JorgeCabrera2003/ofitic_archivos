@@ -91,4 +91,25 @@ class Personal extends Authenticatable
     {
         return $this->hasMany(Registro::class, 'archivista', 'id');
     }
+
+    /**
+     * Obtiene únicamente el primer nombre y el primer apellido.
+     */
+    public function getNombreCortoAttribute(): string
+    {
+        $primerNombre = !empty($this->nombre) ? explode(' ', trim($this->nombre))[0] : '';
+        $primerApellido = !empty($this->apellido) ? explode(' ', trim($this->apellido))[0] : '';
+
+        return trim("{$primerNombre} {$primerApellido}");
+    }
+
+    public function getPrimerNombreAttribute(): string
+    {
+        return !empty($this->nombre) ? explode(' ', trim($this->nombre))[0] : '';
+    }
+
+    public function getPrimerApellidoAttribute(): string
+    {
+        return !empty($this->apellido) ? explode(' ', trim($this->apellido))[0] : '';
+    }
 }
