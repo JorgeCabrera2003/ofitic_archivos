@@ -142,7 +142,7 @@
                                 </h2>
                             </div>
                             
-                            <div class="space-y-4">
+                            <div class="space-y-4 md:space-y-0 md:grid md:grid-cols-3 md:gap-4 lg:grid-cols-1 lg:space-y-4">
                                 <!-- Tipo de Archivo -->
                                 <div>
                                     <label class="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1.5">

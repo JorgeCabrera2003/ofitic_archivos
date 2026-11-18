@@ -1,62 +1,116 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="max-w-full py-10 mx-auto px-4 sm:px-6 lg:px-8">
+<div class="max-w-7xl py-8 sm:py-10 mx-auto px-4 sm:px-6 lg:px-8">
     <!-- Encabezado del usuario -->
-    <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden mb-6 p-6">
-        <div class="flex items-center">
-            <i class="fas fa-user text-xl text-blue-500 mr-2"></i>
-            <h1 class="text-xl font-bold text-gray-900 dark:text-gray-100">Bienvenido, {{ auth()->user()->username }}</h1>
+    <div class="bg-white dark:bg-gray-800 shadow-xl rounded-2xl overflow-hidden mb-6 p-5 sm:p-6 border border-gray-100 dark:border-gray-700/80 transition-colors">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center gap-3">
+                <span class="p-2.5 rounded-xl bg-blue-100 dark:bg-blue-900/60 text-blue-600 dark:text-blue-400 text-lg">
+                    <i class="fas fa-user-circle"></i>
+                </span>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">
+                        Bienvenido, {{ auth()->user()->nombre ? auth()->user()->primer_nombre : auth()->user()->username }}
+                    </h1>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                        Panel de Control General y Estadísticas del Sistema
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-mono">
+                    <i class="fas fa-shield-alt text-xs"></i>
+                    {{ auth()->user()->getRoleNames()->first() ?? 'Usuario' }}
+                </span>
+            </div>
         </div>
     </div>
 
-    <!-- Sección para usuarios no básicos (admin/editor) -->
+    <!-- Sección para usuarios no básicos (admin/editor/user) -->
     @if(auth()->user()->hasRole('admin') || auth()->user()->hasRole('editor') || auth()->user()->hasRole('user'))
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Tarjeta: Distribución de Tipos de Archivos -->
-        <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6 flex flex-col justify-between">
+        <div class="bg-white dark:bg-gray-800 shadow-xl rounded-2xl p-5 sm:p-6 border border-gray-100 dark:border-gray-700/80 flex flex-col justify-between transition-colors">
             <div>
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="mb-2 text-xl font-bold tracking-tight text-gray-900 dark:text-white">Distribución de Archivos</h2>
-                    <i class="fas fa-file text-xl text-blue-500"></i>
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100 dark:border-gray-700/60">
+                    <div>
+                        <h2 class="text-lg font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-2">
+                            <i class="fas fa-chart-pie text-blue-500"></i> Distribución de Archivos
+                        </h2>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Desglose de extensiones almacenadas</p>
+                    </div>
                 </div>
-                <!-- Primera línea de 4 elementos -->
-                <div class="grid grid-cols-4 gap-2 text-xs mb-2">
-                    <p class="font-semibold text-gray-600 dark:text-gray-300">PDF: <span class="text-red-500 font-bold">{{ $pdfCount }}</span></p>
-                    <p class="font-semibold text-gray-600 dark:text-gray-300">DOC: <span class="text-blue-500 font-bold">{{ $docCount }}</span></p>
-                    <p class="font-semibold text-gray-600 dark:text-gray-300">DOCX: <span class="text-blue-600 font-bold">{{ $docxCount }}</span></p>
-                    <p class="font-semibold text-gray-600 dark:text-gray-300">XLS: <span class="text-green-500 font-bold">{{ $xlsCount }}</span></p>
-                </div>
-                <!-- Segunda línea de 4 elementos -->
-                <div class="grid grid-cols-4 gap-2 text-xs">
-                    <p class="font-semibold text-gray-600 dark:text-gray-300">XLSX: <span class="text-green-600 font-bold">{{ $xlsxCount }}</span></p>
-                    <p class="font-semibold text-gray-600 dark:text-gray-300">JPG: <span class="text-yellow-500 font-bold">{{ $jpgCount }}</span></p>
-                    <p class="font-semibold text-gray-600 dark:text-gray-300">PNG: <span class="text-purple-500 font-bold">{{ $pngCount }}</span></p>
-                    <p class="font-semibold text-gray-600 dark:text-gray-300">Otros: <span class="text-gray-500 font-bold">{{ $otherCount }}</span></p>
+                
+                <!-- Grid de tipos de archivo adaptativo (2 cols en móvil, 4 en tablet/desktop) -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs mb-3">
+                    <div class="p-2 rounded-xl bg-gray-50 dark:bg-gray-700/40 border border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
+                        <span class="text-gray-600 dark:text-gray-300 font-semibold">PDF</span>
+                        <span class="text-red-500 font-bold font-mono">{{ $pdfCount }}</span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-gray-50 dark:bg-gray-700/40 border border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
+                        <span class="text-gray-600 dark:text-gray-300 font-semibold">DOC</span>
+                        <span class="text-blue-500 font-bold font-mono">{{ $docCount }}</span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-gray-50 dark:bg-gray-700/40 border border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
+                        <span class="text-gray-600 dark:text-gray-300 font-semibold">DOCX</span>
+                        <span class="text-blue-600 font-bold font-mono">{{ $docxCount }}</span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-gray-50 dark:bg-gray-700/40 border border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
+                        <span class="text-gray-600 dark:text-gray-300 font-semibold">XLS</span>
+                        <span class="text-green-500 font-bold font-mono">{{ $xlsCount }}</span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-gray-50 dark:bg-gray-700/40 border border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
+                        <span class="text-gray-600 dark:text-gray-300 font-semibold">XLSX</span>
+                        <span class="text-green-600 font-bold font-mono">{{ $xlsxCount }}</span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-gray-50 dark:bg-gray-700/40 border border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
+                        <span class="text-gray-600 dark:text-gray-300 font-semibold">JPG</span>
+                        <span class="text-yellow-500 font-bold font-mono">{{ $jpgCount }}</span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-gray-50 dark:bg-gray-700/40 border border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
+                        <span class="text-gray-600 dark:text-gray-300 font-semibold">PNG</span>
+                        <span class="text-purple-500 font-bold font-mono">{{ $pngCount }}</span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-gray-50 dark:bg-gray-700/40 border border-gray-100 dark:border-gray-700/50 flex items-center justify-between">
+                        <span class="text-gray-600 dark:text-gray-300 font-semibold">Otros</span>
+                        <span class="text-gray-500 font-bold font-mono">{{ $otherCount }}</span>
+                    </div>
                 </div>
             </div>
-            <div class="mt-4" style="width: 100%; height: 180px;">
+            <div class="mt-4 relative" style="width: 100%; height: 210px;">
                 <canvas id="archivosChart"></canvas>
             </div>
         </div>
+
         <!-- Tarjeta: Registros últimos 12 meses -->
-        <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6 flex flex-col justify-between">
+        <div class="bg-white dark:bg-gray-800 shadow-xl rounded-2xl p-5 sm:p-6 border border-gray-100 dark:border-gray-700/80 flex flex-col justify-between transition-colors">
             <div>
-                <div class="flex items-center justify-between mb-4">
-                    <h2 class="mb-2 text-xl font-bold tracking-tight text-gray-900 dark:text-white">Registros últimos 12 meses</h2>
-                    <i class="fas fa-chart-line text-xl text-green-500"></i>
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-100 dark:border-gray-700/60">
+                    <div>
+                        <h2 class="text-lg font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-2">
+                            <i class="fas fa-chart-line text-emerald-500"></i> Registros de los Últimos 12 Meses
+                        </h2>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Volumen mensual de actividad</p>
+                    </div>
                 </div>
-                <div class="text-center">
+                <div class="flex items-center justify-around p-3 bg-gray-50 dark:bg-gray-700/30 rounded-xl border border-gray-100 dark:border-gray-700/50 mb-3 text-center">
                     @php
                         $totalUltimoMes = end($registrosUltimos12Meses)['cantidad'];
                         $totalAnual = array_sum(array_column($registrosUltimos12Meses, 'cantidad'));
                     @endphp
-                    <p class="text-3xl font-bold text-blue-600 dark:text-blue-400">{{ $totalUltimoMes }}</p>
-                    <p class="text-sm text-gray-600 dark:text-gray-300">registros en {{ end($registrosUltimos12Meses)['mes'] }}</p>
-                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Total anual: {{ $totalAnual }} registros</p>
+                    <div>
+                        <p class="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400 font-mono">{{ $totalUltimoMes }}</p>
+                        <p class="text-xs text-gray-600 dark:text-gray-300 font-medium">En {{ end($registrosUltimos12Meses)['mes'] }}</p>
+                    </div>
+                    <div class="h-8 w-px bg-gray-200 dark:bg-gray-600"></div>
+                    <div>
+                        <p class="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">{{ $totalAnual }}</p>
+                        <p class="text-xs text-gray-600 dark:text-gray-300 font-medium">Total Anual</p>
+                    </div>
                 </div>
             </div>
-            <div class="mt-4" style="width: 100%; height: 180px;">
+            <div class="mt-4 relative" style="width: 100%; height: 210px;">
                 <canvas id="registrosChart"></canvas>
             </div>
         </div>
