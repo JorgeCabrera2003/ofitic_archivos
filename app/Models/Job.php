@@ -10,8 +10,12 @@ class Job extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['nombre'];
+    protected $fillable = ['nombre', 'es_gobernacion'];
     public $timestamps = true;
+
+    protected $casts = [
+        'es_gobernacion' => 'boolean',
+    ];
 
     // Relación con los registros
     public function registros()

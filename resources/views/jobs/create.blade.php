@@ -47,6 +47,22 @@
                     <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">El nombre de la oficina debe ser único</p>
                 </div>
 
+                <div>
+                    <label for="es_gobernacion" class="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1.5">
+                        <i class="fas fa-sitemap text-gray-400 mr-1"></i> Tipo de Ente / Clasificación <span class="text-red-500">*</span>
+                    </label>
+                    <select name="es_gobernacion" id="es_gobernacion"
+                            class="w-full px-3.5 py-2 text-sm rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm h-[42px]">
+                        <option value="1" {{ old('es_gobernacion', '1') == '1' ? 'selected' : '' }}>Dependencia de la Gobernación</option>
+                        <option value="0" {{ old('es_gobernacion') == '0' ? 'selected' : '' }}>Ente Externo</option>
+                    </select>
+                    @error('es_gobernacion')
+                        <p class="text-red-500 text-xs mt-1.5 flex items-center gap-1 font-medium">
+                            <i class="fas fa-exclamation-circle"></i> {{ $message }}
+                        </p>
+                    @enderror
+                </div>
+
                 <!-- Botones de Acción -->
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-6 border-t border-gray-200 dark:border-gray-700">
                     <a href="{{ route('jobs.index') }}"

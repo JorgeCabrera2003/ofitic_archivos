@@ -1,4 +1,4 @@
-FROM php:8.2-fpm
+FROM docker.io/library/php:8.2-fpm
 
 # Instalar dependencias del sistema operativo y herramientas
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -35,7 +35,7 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
         opcache
 
 # Copiar Composer desde la imagen oficial
-COPY --from=composer:2.7 /usr/bin/composer /usr/bin/composer
+COPY --from=docker.io/library/composer:2.7 /usr/bin/composer /usr/bin/composer
 
 # Configurar directorio de trabajo
 WORKDIR /var/www

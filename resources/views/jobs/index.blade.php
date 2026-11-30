@@ -38,7 +38,7 @@
                     </h1>
 
                     <div class="flex items-center gap-2">
-                        @if(request()->anyFilled(['nombre', 'fecha_desde', 'fecha_hasta']))
+                        @if(request()->anyFilled(['nombre', 'es_gobernacion', 'fecha_desde', 'fecha_hasta']))
                             <button onclick="limpiarFiltros()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:underline mr-1">
                                 <i class="fas fa-times-circle"></i> Quitar filtros
                             </button>
@@ -72,7 +72,7 @@
                             <span class="font-semibold text-sm sm:text-base text-gray-800 dark:text-gray-200">
                                 Filtros de Búsqueda
                             </span>
-                            @if(request()->anyFilled(['nombre', 'fecha_desde', 'fecha_hasta']))
+                            @if(request()->anyFilled(['nombre', 'es_gobernacion', 'fecha_desde', 'fecha_hasta']))
                                 <span class="bg-blue-600 text-white text-xs font-semibold px-2 py-0.5 rounded-full ml-1">
                                     Filtros activos
                                 </span>
@@ -94,6 +94,19 @@
                                 <input type="text" name="nombre" placeholder="Buscar oficina por nombre..." 
                                        value="{{ request('nombre') }}" 
                                        class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm h-[38px]">
+                            </div>
+
+                            <!-- 1.b Filtro por Tipo de Ente -->
+                            <div class="w-full sm:w-52 flex-shrink-0">
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1.5">
+                                    <i class="fas fa-sitemap text-gray-400 mr-1"></i> Tipo de Ente
+                                </label>
+                                <select name="es_gobernacion"
+                                        class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm h-[38px]">
+                                    <option value="">Todos</option>
+                                    <option value="1" {{ request('es_gobernacion') === '1' ? 'selected' : '' }}>Gobernación</option>
+                                    <option value="0" {{ request('es_gobernacion') === '0' ? 'selected' : '' }}>Ente Externo</option>
+                                </select>
                             </div>
 
                             <!-- 2. Fecha Desde -->
@@ -134,7 +147,7 @@
                 </div>
 
                 <!-- Información de filtros aplicados -->
-                @if(request()->anyFilled(['nombre', 'fecha_desde', 'fecha_hasta']))
+                @if(request()->anyFilled(['nombre', 'es_gobernacion', 'fecha_desde', 'fecha_hasta']))
                 <div class="mb-5 p-3.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/80 rounded-xl shadow-sm">
                     <div class="flex items-center gap-2 mb-2 text-xs font-bold text-blue-900 dark:text-blue-300 uppercase tracking-wider">
                         <i class="fas fa-info-circle"></i> Filtros aplicados actualmente:
@@ -143,6 +156,11 @@
                         @if(request('nombre'))
                         <span class="inline-flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 text-xs font-semibold px-3 py-1 rounded-full border border-blue-200 dark:border-blue-700">
                             <strong>Nombre:</strong> {{ request('nombre') }}
+                        </span>
+                        @endif
+                        @if(request()->filled('es_gobernacion'))
+                        <span class="inline-flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 text-xs font-semibold px-3 py-1 rounded-full border border-blue-200 dark:border-blue-700">
+                            <strong>Tipo:</strong> {{ request('es_gobernacion') === '1' ? 'Gobernación' : 'Ente Externo' }}
                         </span>
                         @endif
                         @if(request('fecha_desde'))
@@ -166,6 +184,7 @@
                             <tr>
                                 <th scope="col" class="px-4 py-3.5 text-center w-20">ID</th>
                                 <th scope="col" class="px-4 py-3.5 text-left">Nombre de la Oficina</th>
+                                <th scope="col" class="px-4 py-3.5 text-center w-48">Clasificación</th>
                                 <th scope="col" class="px-4 py-3.5 text-center w-40">Fecha Creación</th>
                                 <th scope="col" class="px-4 py-3.5 text-center w-32">Acciones</th>
                             </tr>
@@ -181,6 +200,15 @@
                                 <td class="px-4 py-3 text-left font-medium text-gray-800 dark:text-gray-200 flex items-center gap-2">
                                     <i class="fas fa-building text-blue-500 text-xs flex-shrink-0"></i>
                                     <span>{{ $job->nombre }}</span>
+                                </td>
+                                <td class="px-4 py-3 text-center">
+                                    <button type="button"
+                                            onclick="toggleGobernacion({{ $job->id }}, this)"
+                                            title="Clic para cambiar entre Gobernación y Ente Externo"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition shadow-sm cursor-pointer {{ ($job->es_gobernacion ?? true) ? 'bg-blue-100 text-blue-800 hover:bg-blue-200 dark:bg-blue-900/60 dark:text-blue-200' : 'bg-amber-100 text-amber-800 hover:bg-amber-200 dark:bg-amber-900/60 dark:text-amber-200' }}">
+                                        <i class="fas {{ ($job->es_gobernacion ?? true) ? 'fa-landmark' : 'fa-external-link-alt' }} text-[10px]"></i>
+                                        <span class="badge-label">{{ ($job->es_gobernacion ?? true) ? 'Gobernación' : 'Ente Externo' }}</span>
+                                    </button>
                                 </td>
                                 <td class="px-4 py-3 text-gray-600 dark:text-gray-300 font-mono text-xs">{{ $job->created_at ? $job->created_at->format('d/m/Y') : 'N/A' }}</td>
                                 <td class="px-4 py-3 whitespace-nowrap">
@@ -309,8 +337,33 @@
         window.location.href = "{{ route('jobs.index') }}";
     }
 
+    function toggleGobernacion(jobId, btn) {
+        fetch(`/jobs/${jobId}/toggle-gobernacion`, {
+            method: 'PATCH',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json'
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                const label = btn.querySelector('.badge-label');
+                const icon = btn.querySelector('i');
+                label.textContent = data.label;
+                if (data.es_gobernacion) {
+                    btn.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition shadow-sm cursor-pointer bg-blue-100 text-blue-800 hover:bg-blue-200 dark:bg-blue-900/60 dark:text-blue-200';
+                    icon.className = 'fas fa-landmark text-[10px]';
+                } else {
+                    btn.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition shadow-sm cursor-pointer bg-amber-100 text-amber-800 hover:bg-amber-200 dark:bg-amber-900/60 dark:text-amber-200';
+                    icon.className = 'fas fa-external-link-alt text-[10px]';
+                }
+            }
+        });
+    }
+
     document.addEventListener("DOMContentLoaded", function() {
-        @if(request()->anyFilled(['nombre', 'fecha_desde', 'fecha_hasta']))
+        @if(request()->anyFilled(['nombre', 'es_gobernacion', 'fecha_desde', 'fecha_hasta']))
         toggleFiltros();
         @endif
 

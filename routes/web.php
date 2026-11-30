@@ -78,6 +78,7 @@ Route::middleware(['auth', 'user.status'])->group(function () {
         Route::post('/', [JobController::class, 'store'])->name('jobs.store');
         Route::get('/{id}/edit', [JobController::class, 'edit'])->name('jobs.edit');
         Route::put('/{id}', [JobController::class, 'update'])->name('jobs.update');
+        Route::patch('/{id}/toggle-gobernacion', [JobController::class, 'toggleGobernacion'])->name('jobs.toggleGobernacion');
         Route::patch('/{id}', [JobController::class, 'destroy'])->name('jobs.destroy');
         Route::get('/deleted', [JobController::class, 'deleted'])->name('jobs.deleted');
         Route::patch('/deleted/{id}', [JobController::class, 'restore'])->name('jobs.restore');

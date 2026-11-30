@@ -1,7 +1,7 @@
 services:
   # Servidor Web Nginx
   nginx:
-    image: nginx:alpine
+    image: docker.io/library/nginx:alpine
     container_name: ofitic_nginx
     restart: unless-stopped
     ports:
@@ -44,7 +44,7 @@ services:
 
   # Base de Datos MySQL
   db:
-    image: mysql:8.0
+    image: docker.io/library/mysql:8.0
     container_name: ofitic_db
     restart: unless-stopped
     command: --default-authentication-plugin=mysql_native_password
@@ -68,7 +68,7 @@ services:
 
   # phpMyAdmin para administración visual de la Base de Datos
   phpmyadmin:
-    image: phpmyadmin:latest
+    image: docker.io/library/phpmyadmin:latest
     container_name: ofitic_phpmyadmin
     restart: unless-stopped
     ports:
