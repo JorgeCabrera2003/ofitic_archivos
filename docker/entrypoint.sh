@@ -17,7 +17,7 @@ sed -i "s/DB_USERNAME=.*/DB_USERNAME=${DB_USERNAME:-ofitic_user}/" /var/www/.env
 sed -i "s/DB_PASSWORD=.*/DB_PASSWORD=${DB_PASSWORD:-ofitic_password}/" /var/www/.env
 
 # 2. Instalar dependencias de Composer si no existen
-if [ ! -d "/var/www/vendor" ]; then
+if [ ! -f "/var/www/vendor/autoload.php" ]; then
     echo "Instalando dependencias de Composer..."
     composer install --no-interaction --prefer-dist --optimize-autoloader
 fi

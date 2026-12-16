@@ -52,5 +52,5 @@ RUN chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache \
 EXPOSE 9000
 
 # Punto de entrada
-ENTRYPOINT ["/var/www/docker/entrypoint.sh"]
+ENTRYPOINT ["bash", "/var/www/docker/entrypoint.sh"]
 CMD ["php-fpm"]
