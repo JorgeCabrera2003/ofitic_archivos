@@ -233,13 +233,18 @@
                                         @endif
                                     </span>
                                     <div class="min-w-0 flex-1">
-                                        <a href="{{ route('registro.downloadArchivo', $archivo->id) }}" 
-                                           class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline truncate block" 
-                                           target="_blank" 
-                                           title="{{ $archivo->nombre_original }}">
-                                            {{ $archivo->nombre_original }}
-                                        </a>
-                                        <p class="text-[11px] text-gray-500 dark:text-gray-400">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-[11px] font-bold bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-700 flex-shrink-0">
+                                                ID #{{ $archivo->id }}
+                                            </span>
+                                            <a href="{{ route('registro.downloadArchivo', $archivo->id) }}" 
+                                               class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline truncate block" 
+                                               target="_blank" 
+                                               title="{{ $archivo->nombre_original }}">
+                                                {{ $archivo->nombre_original }}
+                                            </a>
+                                        </div>
+                                        <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
                                             Subido el: {{ $archivo->fecha_registro_formateada }}
                                         </p>
                                     </div>

@@ -24,6 +24,17 @@ class RegistroController extends Controller
             ->orderBy('created_at', 'desc');
 
         // Filtros
+        if ($request->filled('archivo_id')) {
+            $archivoIdClean = ltrim(trim((string) $request->archivo_id), '#');
+            if ($archivoIdClean !== '' && ctype_digit($archivoIdClean)) {
+                $query->whereHas('archivos', function ($q) use ($archivoIdClean) {
+                    $q->where('id', (int) $archivoIdClean);
+                });
+            } else {
+                $query->whereRaw('1 = 0');
+            }
+        }
+
         if ($request->filled('nro_registro')) {
             $query->where('nro_registro', 'like', '%' . $request->nro_registro . '%');
         }

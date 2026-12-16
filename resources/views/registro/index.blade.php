@@ -111,6 +111,22 @@
     #filtros-icon.rotated {
         transform: rotate(180deg);
     }
+
+    /* Ajuste del grid de filtros para incluir # (2 + 3 + 4 + 3 = 12 cols) */
+    .filtro-item-archivo-id {
+        grid-column: span 2 / span 2 !important;
+    }
+
+    .filtro-item-descripcion {
+        grid-column: span 4 / span 4 !important;
+    }
+
+    @media (max-width: 768px) {
+        .filtro-item-archivo-id,
+        .filtro-item-descripcion {
+            grid-column: span 1 / span 1 !important;
+        }
+    }
 </style>
 
 <div class="py-10">
@@ -125,7 +141,7 @@
                     </h1>
 
                     <div class="flex items-center gap-2">
-                        @if(request()->anyFilled(['nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_doc_desde', 'fecha_doc_hasta', 'fecha_desde', 'fecha_hasta']))
+                        @if(request()->anyFilled(['archivo_id', 'nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_doc_desde', 'fecha_doc_hasta', 'fecha_desde', 'fecha_hasta']))
                             <button onclick="limpiarFiltros()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:underline mr-1">
                                 <i class="fas fa-times-circle"></i> Quitar filtros
                             </button>
@@ -154,7 +170,7 @@
                             <span class="font-semibold text-sm sm:text-base text-gray-800 dark:text-gray-200">
                                 Filtros de Búsqueda
                             </span>
-                            @if(request()->anyFilled(['nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_doc_desde', 'fecha_doc_hasta', 'fecha_desde', 'fecha_hasta']))
+                            @if(request()->anyFilled(['archivo_id', 'nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_doc_desde', 'fecha_doc_hasta', 'fecha_desde', 'fecha_hasta']))
                                 <span class="bg-blue-600 text-white text-xs font-semibold px-2 py-0.5 rounded-full ml-1">
                                     Filtros activos
                                 </span>
@@ -168,7 +184,17 @@
                     <!-- Formulario de filtros -->
                     <form method="GET" action="{{ route('registro.index') }}" id="filtrosForm" class="filtros-content p-5 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/90">
                         <div class="filtros-grid">
-                            <!-- FILA 1: DATOS PRINCIPALES (12 COLS: 3 + 6 + 3) -->
+                            <!-- FILA 1: DATOS PRINCIPALES (12 COLS: 2 + 3 + 4 + 3) -->
+                            <!-- 0. Búsqueda por ID / Correlativo de archivo (2 columnas) -->
+                            <div class="filtro-item-archivo-id">
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1.5">
+                                    <i class="fas fa-list-ol text-blue-500 mr-1"></i> #
+                                </label>
+                                <input type="text" inputmode="numeric" name="archivo_id" placeholder="Ej: 152" 
+                                       value="{{ request('archivo_id') }}" 
+                                       class="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition shadow-sm h-[38px]">
+                            </div>
+
                             <!-- 1. Búsqueda por número de registro (3 columnas) -->
                             <div class="filtro-item-registro">
                                 <label class="block text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-1.5">
@@ -279,12 +305,17 @@
                 </div>
 
                 <!-- Información de filtros aplicados en modo oscuro/claro -->
-                @if(request()->anyFilled(['nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_doc_desde', 'fecha_doc_hasta', 'fecha_desde', 'fecha_hasta']))
+                @if(request()->anyFilled(['archivo_id', 'nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_doc_desde', 'fecha_doc_hasta', 'fecha_desde', 'fecha_hasta']))
                 <div class="mb-5 p-3.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/80 rounded-xl shadow-sm">
                     <div class="flex items-center gap-2 mb-2 text-xs font-bold text-blue-900 dark:text-blue-300 uppercase tracking-wider">
                         <i class="fas fa-info-circle"></i> Filtros aplicados actualmente:
                     </div>
                     <div class="flex flex-wrap gap-2">
+                        @if(request('archivo_id'))
+                        <span class="inline-flex items-center gap-1.5 bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200 text-xs font-semibold px-3 py-1 rounded-full border border-indigo-200 dark:border-indigo-700">
+                            <strong>#:</strong> #{{ ltrim(trim(request('archivo_id')), '#') }}
+                        </span>
+                        @endif
                         @if(request('nro_registro'))
                         <span class="inline-flex items-center gap-1.5 bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 text-xs font-semibold px-3 py-1 rounded-full border border-blue-200 dark:border-blue-700">
                             <strong>N°:</strong> {{ request('nro_registro') }}
@@ -336,6 +367,7 @@
                     <table class="w-full min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
                         <thead class="bg-gray-100/95 dark:bg-gray-700/95 backdrop-blur-sm sticky top-0 z-10 text-xs font-bold uppercase tracking-wider text-gray-700 dark:text-gray-300">
                             <tr>
+                                <th scope="col" class="px-2.5 py-3.5 text-center w-24 whitespace-nowrap">#</th>
                                 <th scope="col" class="px-3 py-3.5 text-center w-28 whitespace-nowrap">N° Registro</th>
                                 <th scope="col" class="px-3 py-3.5 text-left min-w-[180px]">Descripción</th>
                                 <th scope="col" class="px-2.5 py-3.5 text-center w-36 whitespace-nowrap">Archivista</th>
@@ -350,7 +382,30 @@
                         </thead>
                         <tbody class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800 text-center text-sm">
                             @forelse($registros as $registro)
+                            @php
+                                $busquedaArchivoId = request()->filled('archivo_id')
+                                    ? ltrim(trim((string) request('archivo_id')), '#')
+                                    : null;
+                            @endphp
                             <tr class="hover:bg-blue-50/40 dark:hover:bg-gray-700/50 transition-colors">
+                                <td class="px-2.5 py-2.5 text-center whitespace-nowrap">
+                                    @if($registro->archivos->isNotEmpty())
+                                        <div class="flex flex-wrap items-center justify-center gap-1">
+                                            @foreach($registro->archivos as $archivoItem)
+                                                @php
+                                                    $esCoincidenciaId = $busquedaArchivoId !== null && (string) $archivoItem->id === $busquedaArchivoId;
+                                                @endphp
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-xs font-bold border {{ $esCoincidenciaId ? 'bg-blue-600 text-white border-blue-700 shadow-sm' : 'bg-indigo-50 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-200 border-indigo-200 dark:border-indigo-700' }}"
+                                                      title="Correlativo de archivo #{{ $archivoItem->id }} — {{ $archivoItem->nombre_original }}">
+                                                    #{{ $archivoItem->id }}
+                                                </span>
+                                            @endforeach
+                                        </div>
+                                    @else
+                                        <span class="text-gray-400 dark:text-gray-500 text-xs">—</span>
+                                    @endif
+                                </td>
+
                                 <td class="px-3 py-2.5 font-semibold text-gray-900 dark:text-gray-100 whitespace-nowrap font-mono text-xs">
                                     {{ $registro->nro_registro }}
                                 </td>
@@ -446,7 +501,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="8" class="px-4 py-12 text-center text-gray-500 dark:text-gray-400">
+                                <td colspan="9" class="px-4 py-12 text-center text-gray-500 dark:text-gray-400">
                                     <div class="flex flex-col items-center justify-center gap-2">
                                         <i class="fas fa-inbox text-4xl text-gray-300 dark:text-gray-600 mb-1"></i>
                                         <span class="font-medium text-sm">No se encontraron registros que coincidan con la búsqueda.</span>
@@ -464,13 +519,22 @@
                     <div class="bg-white dark:bg-gray-800/90 rounded-2xl p-4 border border-gray-200/90 dark:border-gray-700/80 shadow-sm hover:shadow-md transition-all space-y-3">
                         <!-- Cabecera de la tarjeta móvil: N° y Badges -->
                         <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-gray-100 dark:border-gray-700/60">
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
                                 <span class="p-1.5 rounded-lg bg-blue-100 dark:bg-blue-900/60 text-blue-600 dark:text-blue-400 text-xs">
                                     <i class="fas fa-hashtag"></i>
                                 </span>
                                 <span class="font-bold text-gray-900 dark:text-gray-100 font-mono text-sm tracking-tight">
                                     {{ $registro->nro_registro }}
                                 </span>
+                                @if($registro->archivos->isNotEmpty())
+                                    <div class="flex items-center gap-1 flex-wrap">
+                                        @foreach($registro->archivos as $archivoItem)
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-[11px] font-bold bg-indigo-50 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-700">
+                                                ID #{{ $archivoItem->id }}
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                @endif
                             </div>
                             <div class="flex items-center gap-1.5 flex-wrap justify-end">
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600">
@@ -659,7 +723,7 @@
 
     // Mostrar filtros si hay alguno aplicado por defecto
     document.addEventListener('DOMContentLoaded', function() {
-        @if(request()->anyFilled(['nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_doc_desde', 'fecha_doc_hasta', 'fecha_desde', 'fecha_hasta']))
+        @if(request()->anyFilled(['archivo_id', 'nro_registro', 'descripcion', 'tipo', 'oficina', 'fecha_doc_desde', 'fecha_doc_hasta', 'fecha_desde', 'fecha_hasta']))
         toggleFiltros();
         @endif
     });
@@ -722,10 +786,16 @@
                         archivoItem.className = 'archivo-item bg-gray-50 dark:bg-gray-700/70 border border-gray-200 dark:border-gray-600 shadow-sm flex flex-col justify-between';
                         
                         const extension = archivo.nombre_original.split('.').pop().toLowerCase();
-                        let contenido = '';
+                        let contenido = `
+                            <div class="flex items-center justify-center mb-2">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-700">
+                                    ID #${archivo.id}
+                                </span>
+                            </div>
+                        `;
                         
                         if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(extension)) {
-                            contenido = `
+                            contenido += `
                                 <img src="/storage/${archivo.archivo_id}" alt="${archivo.nombre_original}" 
                                      class="archivo-imagen" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
                                 <div class="archivo-icono text-blue-500" style="display: none;">
@@ -733,25 +803,25 @@
                                 </div>
                             `;
                         } else if (extension === 'pdf') {
-                            contenido = `
+                            contenido += `
                                 <div class="archivo-icono text-red-500">
                                     <i class="fas fa-file-pdf"></i>
                                 </div>
                             `;
                         } else if (['xls', 'xlsx'].includes(extension)) {
-                            contenido = `
+                            contenido += `
                                 <div class="archivo-icono text-emerald-500">
                                     <i class="fas fa-file-excel"></i>
                                 </div>
                             `;
                         } else if (['doc', 'docx'].includes(extension)) {
-                            contenido = `
+                            contenido += `
                                 <div class="archivo-icono text-blue-600">
                                     <i class="fas fa-file-word"></i>
                                 </div>
                             `;
                         } else {
-                            contenido = `
+                            contenido += `
                                 <div class="archivo-icono text-gray-500 dark:text-gray-400">
                                     <i class="fas fa-file-alt"></i>
                                 </div>

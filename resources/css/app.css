@@ -114,17 +114,21 @@ footer {
     width: 100% !important;
 }
 
-/* Fila 1: Datos Principales (12 columnas) */
+/* Fila 1: Datos Principales (12 columnas: 2 + 3 + 4 + 3) */
+.filtro-item-archivo-id {
+    grid-column: span 2 / span 2 !important;
+}
+
 .filtro-item-registro {
-    grid-column: span 3 / span 3 !important; /* 25% */
+    grid-column: span 3 / span 3 !important;
 }
 
 .filtro-item-descripcion {
-    grid-column: span 6 / span 6 !important; /* 50% - Espaciosa y legible */
+    grid-column: span 4 / span 4 !important;
 }
 
 .filtro-item-oficina {
-    grid-column: span 3 / span 3 !important; /* 25% */
+    grid-column: span 3 / span 3 !important;
 }
 
 /* Fila 2: Clasificación y Fecha de Creación del Documento (12 columnas: 4 + 4 + 4) */
@@ -163,6 +167,7 @@ footer {
         grid-template-columns: 1fr !important;
         row-gap: 1rem !important;
     }
+    .filtro-item-archivo-id,
     .filtro-item-registro,
     .filtro-item-descripcion,
     .filtro-item-oficina,

@@ -28,9 +28,9 @@ class Registros extends Model
         return $this->belongsTo(Tipo::class, 'tipo', 'id');
     }
 
-    // Relación con las asistencias
+    // Relación con los archivos adjuntos (ordenados por ID correlativo)
     public function archivos()
     {
-        return $this->hasMany(ArchivosRegistro::class, 'registro_id', 'id');
+        return $this->hasMany(ArchivosRegistro::class, 'registro_id', 'id')->orderBy('id', 'asc');
     }
 }
